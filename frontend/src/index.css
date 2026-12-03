@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-blue-700;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
