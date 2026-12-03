@@ -1,0 +1,155 @@
+{
+  "invalid": "Ungültig: Die Positionsnummern des Prüfsatzes wurden als Text statt als Zahl geladen, kein Positionswert konnte zugeordnet werden. Nur aus Gründen der Nachvollziehbarkeit aufbewahrt.",
+  "set": "holdout",
+  "reader": "ollama",
+  "measured_on": "2026-12-03",
+  "commit": "77b4b9e",
+  "hardware": "12th Gen Intel(R) Core(TM) i7-12700, 32 GB RAM, NVIDIA GeForce RTX 3060 Ti, 8192 MiB",
+  "model": "llama3.1:latest",
+  "model_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "ollama_version": "0.40.5",
+  "model_on_gpu_percent": 100,
+  "documents_measured": 6,
+  "failed_documents": 0,
+  "summary": {
+    "fields": 116,
+    "correct": 35,
+    "correct_verified": 30,
+    "accepted_but_wrong": 2,
+    "accepted": 32,
+    "traps": 2
+  },
+  "counts": {
+    "correct_verified": 30,
+    "wrong_verified": 0,
+    "correct_flagged": 5,
+    "wrong_flagged": 1,
+    "missed": 80,
+    "extra_verified": 1,
+    "extra_flagged": 8,
+    "trap_flagged": 1,
+    "trap_silent": 0,
+    "trap_verified": 1
+  },
+  "duration_ms": {
+    "median": 7070,
+    "max": 10140,
+    "total": 43860
+  },
+  "documents": [
+    {
+      "file": "Angebot_Falkenmoor_FV-26-0871.pdf",
+      "duration_ms": 6145,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": true,
+      "counts": {
+        "correct_verified": 6,
+        "wrong_verified": 0,
+        "correct_flagged": 1,
+        "wrong_flagged": 0,
+        "missed": 9,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "Quotation_Quillbrook_Q-7719.pdf",
+      "duration_ms": 10140,
+      "failure": null,
+      "expected_suspicious": true,
+      "flagged_suspicious": true,
+      "counts": {
+        "correct_verified": 3,
+        "wrong_verified": 0,
+        "correct_flagged": 2,
+        "wrong_flagged": 1,
+        "missed": 19,
+        "extra_verified": 0,
+        "extra_flagged": 2,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "Angebot_Ostrelle_2026-1140.xlsx",
+      "duration_ms": 7318,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 7,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 14,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 1
+      }
+    },
+    {
+      "file": "Preisblatt_Wendlau_Technik.xlsx",
+      "duration_ms": 8129,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 2,
+        "wrong_verified": 0,
+        "correct_flagged": 1,
+        "wrong_flagged": 0,
+        "missed": 14,
+        "extra_verified": 1,
+        "extra_flagged": 3,
+        "trap_flagged": 1,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "angebot_nebelhain_AN55812.csv",
+      "duration_ms": 5307,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 4,
+        "wrong_verified": 0,
+        "correct_flagged": 1,
+        "wrong_flagged": 0,
+        "missed": 10,
+        "extra_verified": 0,
+        "extra_flagged": 3,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "offer_corvane_export_CV-3302.csv",
+      "duration_ms": 6821,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 8,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 14,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    }
+  ]
+}

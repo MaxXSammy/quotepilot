@@ -1,5 +1,6 @@
 """The counting behind the published numbers. Uses invented entries, never the held-out set."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from app.extraction.model import Locator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval"))
 
+import run_eval  # noqa: E402
 import scoring  # noqa: E402
 
 PLACE = Locator(row_index=0, cell_index=None, sheet=None, ref=None, page=1, row=1, column=None)
@@ -37,6 +39,20 @@ def draft(key: str, value: str | None, status: str, position: int | None = None)
 
 def outcomes(drafts: list[Draft]) -> dict[tuple[str, int | None], str]:
     return {(d.field[0], d.field[1]): d.outcome for d in scoring.score(ENTRY, drafts)}
+
+
+@pytest.mark.parametrize("number", [1, "1"])
+def test_position_numbers_are_integers_however_the_gold_file_writes_them(
+    number: int | str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gold = {"tender": {"positions": [{"number": number, "article": "Karton"}]}, "documents": []}
+    gold["documents"] = [{"file": "documents/a.csv"}]
+    (tmp_path / "gold.json").write_text(json.dumps(gold), encoding="utf-8")
+    monkeypatch.setattr(run_eval, "HOLDOUT", tmp_path)
+
+    [(_, [article], _)] = run_eval.holdout_set()
+
+    assert article.number == 1
 
 
 def test_each_field_gets_exactly_one_outcome() -> None:

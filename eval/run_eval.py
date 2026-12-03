@@ -47,7 +47,8 @@ def dev_set() -> list[tuple[Path, list[Article], dict]]:
 
 def holdout_set() -> list[tuple[Path, list[Article], dict]]:
     gold = json.loads((HOLDOUT / "gold.json").read_text(encoding="utf-8"))
-    articles = [Article(p["number"], p["article"]) for p in gold["tender"]["positions"]]
+    # This file writes position numbers as text; the application counts in integers.
+    articles = [Article(int(p["number"]), p["article"]) for p in gold["tender"]["positions"]]
     return [(HOLDOUT / entry["file"], articles, entry) for entry in gold["documents"]]
 
 
