@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 
 from app.domain import scoring, tco
-from app.repositories import tenders
+from app.domain.workflow import LOCKING, State
+from app.repositories import audit, tenders
 from app.repositories.models import Quote, Tender
 from app.services import quote_values
 
@@ -15,6 +16,15 @@ class NotFound(Exception):
 
 class VersionConflict(Exception):
     pass
+
+
+class Locked(Exception):
+    """A submitted or approved decision rests on the current state."""
+
+
+def ensure_open(tender: Tender) -> None:
+    if tender.decision is not None and State(tender.decision.status) in LOCKING:
+        raise Locked
 
 
 @dataclass(frozen=True)
@@ -94,6 +104,19 @@ def compare(tender: Tender) -> Comparison:
     return Comparison(tender, weights, knockout, results)
 
 
+def _settings(tender: Tender) -> dict[str, object]:
+    return {
+        "skonto_enabled": tender.skonto_enabled,
+        "weight_price": tender.weight_price,
+        "weight_lead_time": tender.weight_lead_time,
+        "weight_payment": tender.weight_payment,
+        "weight_quality": tender.weight_quality,
+        "ko_max_lead_days": tender.ko_max_lead_days,
+        "ko_min_quality": tender.ko_min_quality,
+        "ko_require_iso9001": tender.ko_require_iso9001,
+    }
+
+
 def update_settings(
     db: Session,
     tender_id: int,
@@ -105,8 +128,10 @@ def update_settings(
     knockout: scoring.Knockout,
 ) -> Tender:
     tender = get(db, tender_id)
+    ensure_open(tender)
     if tender.version != version:
         raise VersionConflict
+    before = _settings(tender)
     tender.skonto_enabled = skonto_enabled
     tender.weight_price = weights.price
     tender.weight_lead_time = weights.lead_time
@@ -116,6 +141,20 @@ def update_settings(
     tender.ko_min_quality = knockout.min_quality
     tender.ko_require_iso9001 = knockout.require_iso9001
     tenders.add_contributor(db, tender.id, user_id)
+    after = _settings(tender)
+    changed = [key for key in after if before[key] != after[key]]
+    if changed:
+        audit.add(
+            db,
+            user_id=user_id,
+            tender_id=tender.id,
+            action="settings_changed",
+            entity="tender",
+            entity_id=tender.id,
+            subject="Bewertung",
+            before={key: before[key] for key in changed},
+            after={key: after[key] for key in changed},
+        )
     try:
         db.commit()
     except StaleDataError as error:

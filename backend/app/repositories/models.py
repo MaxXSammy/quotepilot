@@ -89,6 +89,10 @@ class Tender(Base):
         cascade="all, delete-orphan", order_by="FxRate.currency"
     )
     quotes: Mapped[list["Quote"]] = relationship(cascade="all, delete-orphan", order_by="Quote.id")
+    # Loaded with the tender, because it decides whether anything may still change.
+    decision: Mapped["Decision | None"] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
 
     # Two people cannot overwrite each other unnoticed.
     __mapper_args__ = {"version_id_col": version}
@@ -232,3 +236,45 @@ class Contributor(Base):
         ForeignKey("tender.id", ondelete="CASCADE"), primary_key=True
     )
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
+
+
+class Decision(Base):
+    """At most one per tender: a rejected one is revised, an approved one is final."""
+
+    __tablename__ = "decision"
+    __table_args__ = (
+        UniqueConstraint("tender_id", name="uq_decision_tender"),
+        CheckConstraint(
+            "status IN ('draft', 'submitted', 'approved', 'rejected')", name="ck_decision_status"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tender.id", ondelete="CASCADE"))
+    quote_id: Mapped[int] = mapped_column(ForeignKey("quote.id"))
+    justification: Mapped[str] = mapped_column(Text)
+    risks: Mapped[str] = mapped_column(Text)
+    assumptions: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20))
+    # The calculation as it was submitted. Approval is about exactly this.
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
+    version: Mapped[int] = mapped_column(default=1)
+
+    __mapper_args__ = {"version_id_col": version}
+
+
+class AuditEntry(Base):
+    """Append-only; database triggers refuse updates and deletes."""
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(UtcDateTime)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    tender_id: Mapped[int] = mapped_column(index=True)
+    action: Mapped[str] = mapped_column(String(40))
+    entity: Mapped[str] = mapped_column(String(40))
+    entity_id: Mapped[int]
+    subject: Mapped[str] = mapped_column(String(300))
+    before: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))
+    after: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))

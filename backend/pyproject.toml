@@ -16,12 +16,13 @@ dependencies = [
   "pdfplumber>=0.11",
   "pydantic>=2.14",
   "pydantic-settings>=2.16",
+  "reportlab>=5",
   "sqlalchemy>=2.1",
   "uvicorn>=0.55",
 ]
 
 [project.optional-dependencies]
-dev = ["httpx2>=2.17", "mypy>=2.4", "pytest>=9.2", "reportlab>=5", "ruff>=0.17", "types-openpyxl>=3.1"]
+dev = ["httpx2>=2.17", "mypy>=2.4", "pytest>=9.2", "ruff>=0.17", "types-openpyxl>=3.1", "types-reportlab>=5"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
