@@ -12,7 +12,7 @@ Angebotsvergleich im strategischen Einkauf: Angebote aus PDF, XLSX oder CSV einl
 
 **<https://quotepilot-demo-4lie.onrender.com>**
 
-Gratis-Tarif von Render ([render.yaml](render.yaml)): Offline-Modus ohne KI, Ein-Klick-Logins, keine eigenen Uploads, nur erfundene Daten. Nach 15 Minuten ohne Zugriff schläft der Dienst; der nächste Aufruf braucht dann etwa eine Minute (Stand 03.12.2026, [Render-Dokumentation](https://render.com/docs/free)). Beim Aufwachen und alle 6 Stunden werden die Daten auf den Ausgangsstand gesetzt. Alle Besucher teilen sich denselben Stand: Hat gerade jemand die Entscheidung freigegeben, ist das bis zum nächsten Reset zu sehen. Eine eigene Instanz lässt sich mit [diesem Link](https://render.com/deploy?repo=https://github.com/MaxXSammy/quotepilot) anlegen.
+Gratis-Tarif von Render ([render.yaml](render.yaml)): Offline-Modus ohne KI, Ein-Klick-Logins, keine eigenen Uploads, nur erfundene Daten. Nach 15 Minuten ohne Zugriff schläft der Dienst; der nächste Aufruf braucht dann etwa eine Minute (laut [Render-Dokumentation](https://render.com/docs/free); bei einer eigenen Messung am 03.12.2026 waren es 77 Sekunden). Beim Aufwachen und alle 6 Stunden werden die Daten auf den Ausgangsstand gesetzt. Alle Besucher teilen sich denselben Stand: Hat gerade jemand die Entscheidung freigegeben, ist das bis zum nächsten Reset zu sehen. Eine eigene Instanz lässt sich mit [diesem Link](https://render.com/deploy?repo=https://github.com/MaxXSammy/quotepilot) anlegen.
 
 **Der Ablauf in fünf Schritten:**
 
