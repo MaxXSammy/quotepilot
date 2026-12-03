@@ -1,40 +1,9 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import type { Role, Session } from "./api/client";
-import { createQueryClient } from "./api/queryClient";
-import { App } from "./App";
-
-const session = (roles: Role[]): Session => ({
-  csrf_token: "token-123",
-  user: { id: 1, email: "x@test.example", display_name: "Test Person", roles, active: true },
-});
-
-type Reply = [status: number, body?: unknown];
-
-function stubApi(routes: Record<string, Reply>) {
-  const fetchMock = vi.fn(async (url: string) => {
-    const [status, body] = routes[url] ?? [404, { detail: "Nicht gefunden." }];
-    return new Response(status === 204 ? null : JSON.stringify(body), { status });
-  });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
-}
-
-function renderApp() {
-  render(
-    <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter>
-        <App />
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-}
+import { config, renderApp, session, stubApi, type Reply } from "./test/helpers";
 
 const loggedOut: Reply = [401, { detail: "Bitte anmelden." }];
-const config = (demo: boolean): Reply => [200, { demo_mode: demo, extraction_mode: "offline" }];
 
 describe("login", () => {
   it("offers one-click logins only in demo mode", async () => {

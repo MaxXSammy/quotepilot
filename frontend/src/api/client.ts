@@ -5,6 +5,11 @@ export type User = components["schemas"]["UserOut"];
 export type Role = components["schemas"]["Role"];
 export type Persona = components["schemas"]["Persona"];
 export type AppConfig = components["schemas"]["AppConfig"];
+export type TenderSummary = components["schemas"]["TenderSummary"];
+export type Tender = components["schemas"]["TenderOut"];
+export type Comparison = components["schemas"]["ComparisonOut"];
+export type QuoteResult = components["schemas"]["ResultOut"];
+export type SettingsUpdate = components["schemas"]["SettingsUpdate"];
 
 export class ApiError extends Error {
   constructor(
@@ -16,7 +21,7 @@ export class ApiError extends Error {
 }
 
 interface Options {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT";
   body?: unknown;
   csrfToken?: string;
 }
@@ -65,4 +70,11 @@ export const api = {
     request<Session>("/auth/demo-login", { method: "POST", body: { persona } }),
   logout: (csrfToken: string) => request<void>("/auth/logout", { method: "POST", csrfToken }),
   users: () => request<User[]>("/users"),
+  tenders: () => request<TenderSummary[]>("/tenders"),
+  tender: (id: number) => request<Tender>(`/tenders/${id}`),
+  comparison: (id: number) => request<Comparison>(`/tenders/${id}/comparison`),
+  updateSettings: (id: number, body: SettingsUpdate, csrfToken: string) =>
+    request<Tender>(`/tenders/${id}/settings`, { method: "PUT", body, csrfToken }),
+  /** A plain link, so the browser handles the download. */
+  exportUrl: (id: number) => `/api/tenders/${id}/export.xlsx`,
 };

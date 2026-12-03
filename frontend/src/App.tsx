@@ -2,8 +2,11 @@ import { Navigate, Route, Routes } from "react-router";
 import { useSession } from "./api/queries";
 import { Layout } from "./components/Layout";
 import { ErrorState, Loading } from "./components/states";
+import { ComparisonPage } from "./pages/ComparisonPage";
 import { LoginPage } from "./pages/LoginPage";
+import { OverviewPage } from "./pages/OverviewPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { TenderPage } from "./pages/TenderPage";
 import { UsersPage } from "./pages/UsersPage";
 import { VIEWS } from "./views";
 
@@ -31,7 +34,10 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout session={session.data} />}>
-        {VIEWS.map((view) => (
+        <Route path="/" element={<OverviewPage session={session.data} />} />
+        <Route path="/ausschreibung" element={<TenderPage session={session.data} />} />
+        <Route path="/vergleich" element={<ComparisonPage session={session.data} />} />
+        {VIEWS.filter((view) => view.stage > 2).map((view) => (
           <Route
             key={view.path}
             path={view.path}
