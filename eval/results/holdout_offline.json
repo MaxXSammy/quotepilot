@@ -1,0 +1,150 @@
+{
+  "set": "holdout",
+  "reader": "offline",
+  "measured_on": "2026-12-03",
+  "commit": "bb81d57",
+  "hardware": "12th Gen Intel(R) Core(TM) i7-12700, 32 GB RAM, NVIDIA GeForce RTX 3060 Ti, 8192 MiB",
+  "documents_measured": 6,
+  "failed_documents": 0,
+  "summary": {
+    "fields": 116,
+    "correct": 18,
+    "correct_verified": 18,
+    "accepted_but_wrong": 6,
+    "accepted": 24,
+    "traps": 2
+  },
+  "counts": {
+    "correct_verified": 18,
+    "wrong_verified": 5,
+    "correct_flagged": 0,
+    "wrong_flagged": 0,
+    "missed": 93,
+    "extra_verified": 0,
+    "extra_flagged": 0,
+    "trap_flagged": 1,
+    "trap_silent": 0,
+    "trap_verified": 1
+  },
+  "duration_ms": {
+    "median": 2,
+    "max": 4,
+    "total": 11
+  },
+  "documents": [
+    {
+      "file": "Angebot_Falkenmoor_FV-26-0871.pdf",
+      "duration_ms": 4,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": true,
+      "counts": {
+        "correct_verified": 4,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 12,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "Quotation_Quillbrook_Q-7719.pdf",
+      "duration_ms": 2,
+      "failure": null,
+      "expected_suspicious": true,
+      "flagged_suspicious": true,
+      "counts": {
+        "correct_verified": 0,
+        "wrong_verified": 1,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 24,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "Angebot_Ostrelle_2026-1140.xlsx",
+      "duration_ms": 2,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 7,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 14,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 1
+      }
+    },
+    {
+      "file": "Preisblatt_Wendlau_Technik.xlsx",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 0,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 17,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 1,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "angebot_nebelhain_AN55812.csv",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 4,
+        "wrong_verified": 4,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 7,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    },
+    {
+      "file": "offer_corvane_export_CV-3302.csv",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 3,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 19,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      }
+    }
+  ]
+}
