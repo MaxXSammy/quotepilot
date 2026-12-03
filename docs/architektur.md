@@ -128,7 +128,7 @@ Vorbereitet durch: Zugriff nur über Repositories, Migrationen mit Alembic. Beim
 ## 7. Betrieb
 
 - **Lokal:** Docker Compose mit einem Dienst und einem Volume. Ollama läuft auf dem Rechner selbst und wird über `host.docker.internal` erreicht.
-- **Demo:** derselbe Container im Offline-Modus mit gespeicherten Ollama-Ergebnissen. Gehostet auf dem Gratis-Tarif von Render ([render.yaml](../render.yaml), Stand 03.12.2026: 512 MB, Ruhezustand nach 15 Minuten, etwa eine Minute zum Aufwachen, flüchtiger Speicher). Flüchtiger Speicher ist unkritisch, weil die Beispieldaten beim Start neu geladen werden.
+- **Demo:** derselbe Container im Offline-Modus mit gespeicherten Ollama-Ergebnissen. Gehostet unter <https://quotepilot-demo-4lie.onrender.com> auf dem Gratis-Tarif von Render ([render.yaml](../render.yaml), Stand 03.12.2026: 512 MB, Ruhezustand nach 15 Minuten, etwa eine Minute zum Aufwachen, flüchtiger Speicher). Flüchtiger Speicher ist unkritisch, weil die Beispieldaten beim Start neu geladen werden.
 - **Entwicklungsrechner:** i7-12700, 32 GB RAM, RTX 3060 Ti (8 GB). Vorhandene Ollama-Modelle: `qwen2.5:7b`, `llama3.1`, `qwen2.5vl:7b`. Die Modellwahl am Entwicklungssatz steht im README.
 
 ## 8. Entscheidungen
