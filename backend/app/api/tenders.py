@@ -1,11 +1,11 @@
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_settings, require_roles
 from app.api.errors import LOCKED
-from app.api.tender_schemas import SettingsUpdate, TenderOut, TenderSummary
+from app.api.tender_schemas import SettingsUpdate, TenderCreate, TenderOut, TenderSummary
 from app.config import Settings
 from app.domain import scoring
 from app.domain.roles import Role
@@ -38,6 +38,31 @@ def list_tenders(db: Session = Depends(get_db)) -> list[TenderSummary]:
 def _out(tender: Tender, settings: Settings) -> TenderOut:
     waiting = sample_data.remaining(tender, settings.sample_data_dir)
     return TenderOut.build(tender, waiting, uploads=not settings.demo_mode)
+
+
+@router.post("", response_model=TenderOut, status_code=status.HTTP_201_CREATED)
+def create_tender(
+    body: TenderCreate,
+    user: User = Depends(editor),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> TenderOut:
+    # The public demo shows prepared data only; visitors cannot leave texts for each other.
+    if settings.demo_mode:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "In der Demo lassen sich keine Ausschreibungen anlegen."
+        )
+    tender = tenders.create(
+        db,
+        user_id=user.id,
+        title=body.title,
+        skonto_enabled=body.skonto_enabled,
+        weights=scoring.Weights(**body.weights.model_dump()),
+        knockout=scoring.Knockout(**body.knockout.model_dump()),
+        positions=[tenders.NewPosition(**p.model_dump()) for p in body.positions],
+        fx_rates=[tenders.NewRate(**r.model_dump()) for r in body.fx_rates],
+    )
+    return _out(tender, settings)
 
 
 @router.get("/{tender_id}", response_model=TenderOut, dependencies=[readers])
@@ -77,9 +102,30 @@ def update_settings(
     return _out(tender, settings)
 
 
+def _preview(
+    price: int | None = Query(None, ge=0, le=100),
+    lead_time: int | None = Query(None, ge=0, le=100),
+    payment: int | None = Query(None, ge=0, le=100),
+    quality: int | None = Query(None, ge=0, le=100),
+) -> scoring.Weights | None:
+    """Weights to try out. All four or none; nothing is stored."""
+    values = (price, lead_time, payment, quality)
+    if all(value is None for value in values):
+        return None
+    if price is None or lead_time is None or payment is None or quality is None:
+        detail = "Für die Vorschau sind alle vier Gewichte nötig."
+    elif sum((price, lead_time, payment, quality)) != 100:
+        detail = "Die Gewichte müssen zusammen 100 ergeben."
+    else:
+        return scoring.Weights(price, lead_time, payment, quality)
+    raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail)
+
+
 @router.get("/{tender_id}/comparison", response_model=ComparisonOut, dependencies=[readers])
-def get_comparison(tender: Tender = Depends(_load)) -> ComparisonOut:
-    return ComparisonOut.build(tenders.compare(tender))
+def get_comparison(
+    tender: Tender = Depends(_load), preview: scoring.Weights | None = Depends(_preview)
+) -> ComparisonOut:
+    return ComparisonOut.build(tenders.compare(tender, preview))
 
 
 @router.get(

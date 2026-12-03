@@ -92,6 +92,7 @@ STATE = {
 }
 
 ACTIONS = {
+    "tender_created": "Ausschreibung angelegt",
     "settings_changed": "Bewertung geändert",
     "quote_added": "Angebot hinzugefügt",
     "value_corrected": "Wert korrigiert",
@@ -107,6 +108,9 @@ ACTIONS = {
 }
 
 LOG_FIELDS = {
+    "title": "Titel",
+    "positions": "Positionen",
+    "fx_rates": "Wechselkurse",
     "value": "Wert",
     "status": "Status",
     "reason": "Grund",

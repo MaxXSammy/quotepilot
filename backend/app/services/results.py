@@ -4,6 +4,7 @@ The live comparison, the frozen state of a submitted decision and all exports us
 these models, so they cannot drift apart.
 """
 
+from dataclasses import asdict
 from datetime import date
 from decimal import Decimal
 
@@ -196,11 +197,7 @@ class ComparisonOut(BaseModel):
             title=tender.title,
             sample=tender.sample_key is not None,
             skonto_enabled=tender.skonto_enabled,
-            weights=Weights(
-                price=tender.weight_price,
-                lead_time=tender.weight_lead_time,
-                payment=tender.weight_payment,
-                quality=tender.weight_quality,
-            ),
+            # What this ranking was computed with; in a preview not the stored weights.
+            weights=Weights(**asdict(comparison.weights)),
             results=[ResultOut.build(comparison, result) for result in comparison.results],
         )

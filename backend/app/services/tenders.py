@@ -1,4 +1,7 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
 
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
@@ -6,7 +9,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from app.domain import scoring, tco
 from app.domain.workflow import LOCKING, State
 from app.repositories import audit, tenders
-from app.repositories.models import Quote, Tender
+from app.repositories.models import FxRate, Position, Quote, Tender
 from app.services import quote_values
 
 
@@ -72,7 +75,7 @@ def knockout_of(tender: Tender) -> scoring.Knockout:
     )
 
 
-def compare(tender: Tender) -> Comparison:
+def compare(tender: Tender, preview: scoring.Weights | None = None) -> Comparison:
     """Always computed from the stored values; nothing here is saved."""
     positions = tuple(tco.Position(p.number, p.quantity) for p in tender.positions)
     rates = {rate.currency: rate.rate for rate in tender.fx_rates}
@@ -96,7 +99,7 @@ def compare(tender: Tender) -> Comparison:
                 unverified=values.unverified,
             )
         )
-    weights, knockout = weights_of(tender), knockout_of(tender)
+    weights, knockout = preview or weights_of(tender), knockout_of(tender)
     results = tuple(
         QuoteResult(*prepared[outcome.key], outcome)
         for outcome in scoring.rank(candidates, weights, knockout)
@@ -160,4 +163,71 @@ def update_settings(
     except StaleDataError as error:
         db.rollback()
         raise VersionConflict from error
+    return tender
+
+
+@dataclass(frozen=True)
+class NewPosition:
+    article: str
+    quantity: int
+    unit: str
+
+
+@dataclass(frozen=True)
+class NewRate:
+    currency: str
+    rate: Decimal
+    rate_date: date
+
+
+def create(
+    db: Session,
+    *,
+    user_id: int,
+    title: str,
+    skonto_enabled: bool,
+    weights: scoring.Weights,
+    knockout: scoring.Knockout,
+    positions: Sequence[NewPosition],
+    fx_rates: Sequence[NewRate],
+) -> Tender:
+    """Whoever creates a tender has taken part in it and cannot approve its decision."""
+    tender = Tender(
+        title=title,
+        skonto_enabled=skonto_enabled,
+        weight_price=weights.price,
+        weight_lead_time=weights.lead_time,
+        weight_payment=weights.payment,
+        weight_quality=weights.quality,
+        ko_max_lead_days=knockout.max_lead_days,
+        ko_min_quality=knockout.min_quality,
+        ko_require_iso9001=knockout.require_iso9001,
+        positions=[
+            Position(number=number, article=p.article, quantity=p.quantity, unit=p.unit)
+            for number, p in enumerate(positions, start=1)
+        ],
+        fx_rates=[
+            FxRate(currency=r.currency, rate=r.rate, rate_date=r.rate_date) for r in fx_rates
+        ],
+    )
+    db.add(tender)
+    db.flush()
+    tenders.add_contributor(db, tender.id, user_id)
+    audit.add(
+        db,
+        user_id=user_id,
+        tender_id=tender.id,
+        action="tender_created",
+        entity="tender",
+        entity_id=tender.id,
+        subject=title,
+        before={},
+        after={
+            "title": title,
+            "positions": [f"{p.article}: {p.quantity} {p.unit}" for p in positions],
+            "fx_rates": [f"1 EUR = {r.rate} {r.currency} ({r.rate_date})" for r in fx_rates],
+            **_settings(tender),
+        },
+    )
+    db.commit()
     return tender

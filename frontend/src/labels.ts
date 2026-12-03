@@ -32,6 +32,13 @@ export const EMAIL_KINDS: Record<EmailDraft["kind"], string> = {
   rejection: "Absage",
 };
 
+export const WEIGHTS = [
+  ["price", "Gesamtkosten"],
+  ["lead_time", "Lieferzeit"],
+  ["payment", "Zahlungsziel"],
+  ["quality", "Qualität"],
+] as const;
+
 export const DECISION_STATUS: Record<NonNullable<TenderSummary["decision_status"]>, string> = {
   draft: "Entwurf",
   submitted: "zur Freigabe",

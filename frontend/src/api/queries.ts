@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import {
   api,
   ApiError,
@@ -10,6 +16,8 @@ import {
   type Session,
   type SettingsUpdate,
   type StepInput,
+  type TenderCreate,
+  type Weights,
 } from "./client";
 
 const SESSION = ["session"] as const;
@@ -22,6 +30,25 @@ export const useTender = (id: number) =>
   useQuery({ queryKey: ["tender", id], queryFn: () => api.tender(id) });
 export const useComparison = (id: number) =>
   useQuery({ queryKey: ["comparison", id], queryFn: () => api.comparison(id) });
+/** The ranking with other weights. Calculated by the backend, stored nowhere. */
+export const useWeightPreview = (id: number, weights: Weights | null) =>
+  useQuery({
+    queryKey: ["comparison", id, "preview", weights],
+    queryFn: () => api.comparison(id, weights!),
+    enabled: weights !== null,
+    placeholderData: keepPreviousData,
+  });
+
+export function useCreateTender(csrfToken: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TenderCreate) => api.createTender(body, csrfToken),
+    onSuccess: async (tender) => {
+      client.setQueryData(["tender", tender.id], tender);
+      await client.invalidateQueries({ queryKey: ["tenders"] });
+    },
+  });
+}
 
 /** Whatever is derived from a tender has to be fetched again after a change. */
 function forget(client: QueryClient, tender: number) {
