@@ -1,8 +1,8 @@
 # QuotePilot
 
-Angebotsvergleich im strategischen Einkauf. **In Entwicklung (Etappe 4):** Anmeldung mit Rollen, Einlesen von Angeboten (PDF, XLSX, CSV) mit Regeln ohne KI, Belegprüfung, Prüfen und Korrigieren, Gesamtkostenvergleich, Entscheidung mit Freigabe im Vier-Augen-Prinzip, Protokoll, Entscheidungsvorlage als PDF und Excel und E-Mail-Entwürfe. Alle Beispieldaten sind erfunden. KI-Anbindung, Evaluation und Online-Demo fehlen noch.
+Angebotsvergleich im strategischen Einkauf. **In Entwicklung (Etappe 5):** Anmeldung mit Rollen, Einlesen von Angeboten (PDF, XLSX, CSV) mit Regeln ohne KI oder mit einem lokalen Modell über Ollama, Belegprüfung, Prüfen und Korrigieren, Gesamtkostenvergleich, Entscheidung mit Freigabe im Vier-Augen-Prinzip, Protokoll, Entscheidungsvorlage als PDF und Excel und E-Mail-Entwürfe. Alle Beispieldaten sind erfunden. Die [Evaluation](#evaluation) steht unten; die Online-Demo fehlt noch.
 
-*English: work in progress. A tool for comparing supplier quotes (React, FastAPI, local Ollama only). So far: login with roles, reading PDF/XLSX/CSV quotes with rules (no AI yet), a check of every value against its source, review and correction, total cost comparison, approval with a four-eyes rule, an append-only log, a decision paper (PDF, Excel) and e-mail drafts, all on invented sample data.*
+*English: work in progress. A tool for comparing supplier quotes (React, FastAPI, local Ollama only). So far: login with roles, reading PDF/XLSX/CSV quotes with rules or a local Ollama model, a check of every value against its source, review and correction, total cost comparison, approval with a four-eyes rule, an append-only log, a decision paper (PDF, Excel) and e-mail drafts, all on invented sample data. On a small held-out set of 6 invented quotes, llama3.1 read 85 of 116 values correctly and the rules 18; see the evaluation section for method and limits.*
 
 ## Lokal starten (Docker)
 
@@ -29,12 +29,64 @@ docker compose exec quotepilot python -m app.cli load-sample-data
 ## So wird gelesen
 
 1. Die Datei wird geprüft (Endung und Dateikopf, höchstens 5 MB) und in einem eigenen Prozess mit Zeitlimit ausgelesen. Makros und Formeln werden nicht ausgeführt.
-2. Regeln schlagen Werte vor, jeweils mit Zitat und Fundstelle.
+2. Regeln **oder** ein lokales Modell schlagen Werte vor, jeweils mit Zitat und Fundstelle. Welcher Modus läuft, steht oben auf jeder Seite.
 3. Die Belegprüfung im Code vergleicht jeden Vorschlag mit der Fundstelle. Nicht belegt, nicht beziffert, widersprüchlich oder nur unsichtbar vorhanden heißt "Prüfung nötig". Es wird nicht geraten.
 4. Text, der wie eine Anweisung an eine KI aussieht oder unsichtbar ist, wird markiert.
 5. Der Einkauf bestätigt oder korrigiert in der Ansicht "Prüfen", immer mit Grund. Der ursprüngliche Wert bleibt erhalten.
 
 Ausprobieren im Demo-Modus: bei der Kastor Teile KG die Fracht ergänzen und den Vergleich ansehen, bei der zweiten Ausschreibung die Beispiel-Angebote einzeln laden. Die Dokumente entstehen mit `python sampledata/generate.py` aus den Faktendateien `sampledata/tender_*.json`.
+
+## Mit lokalem Modell lesen
+
+Voraussetzung: [Ollama](https://ollama.com) läuft auf demselben Rechner und das Modell ist geladen (`ollama pull llama3.1`). In der `.env`:
+
+```text
+QP_EXTRACTION_MODE=ollama
+QP_OLLAMA_MODEL=llama3.1:latest
+```
+
+Neu hinzugefügte Angebote liest dann nur das Modell. Die beim Start geladenen Beispieldaten kommen immer aus den Regeln. Antwortet das Modell nicht, wird kein Angebot angelegt. Als Adresse sind nur lokale Rechner erlaubt, es gibt keinen Cloud-Zugriff. Unter Linux muss Ollama zusätzlich für den Container erreichbar sein (`OLLAMA_HOST`).
+
+In der Ansicht "Prüfen" zeigt "Gespeicherter Ollama-Lauf" bei den Beispieldokumenten, was llama3.1 dort tatsächlich gelesen hat (aufgezeichnet, nicht live, ohne Wirkung auf die Werte).
+
+## Evaluation
+
+Gemessen wird je Feld des Gold-Standards nach der Belegprüfung. "Richtig" heißt: der Wert stimmt, ob automatisch belegt oder zur Prüfung vorgelegt. "Falsch übernommen" heißt: ein falscher, erfundener oder eigentlich unbestimmbarer Wert wurde als belegt übernommen. Das ist der gefährliche Fall.
+
+| Satz | Leser | Richtig | davon ohne Prüfung belegt | Falsch übernommen (von allen übernommenen) | Median je Dokument |
+|---|---|---|---|---|---|
+| Entwicklung: 10 Dokumente, 159 Felder | Regeln | 159 (100 %) | 159 | 0 von 159 | unter 0,01 s |
+| Entwicklung | qwen2.5:7b | 152 (95,6 %) | 148 | 2 von 150 | 6,4 s |
+| Entwicklung | llama3.1:latest | 157 (98,7 %) | 157 | 1 von 158 | 5,8 s |
+| **Prüfsatz: 6 Dokumente, 116 Felder** | Regeln | 18 (15,5 %) | 18 | 6 von 24 | unter 0,01 s |
+| **Prüfsatz** | llama3.1:latest | 85 (73,3 %) | 61 | 6 von 67 | 6,8 s |
+
+- **Die Werte des Entwicklungssatzes sind kein Qualitätsmaß.** Die Regeln sind für genau diese Layouts geschrieben, und am selben Satz wurde das Modell gewählt und das Antwortformat korrigiert.
+- Auf fremden Layouts finden die Regeln wenig, und von dem, was sie als belegt übernehmen, war jeder vierte Wert falsch. Beim Modell war es etwa jeder elfte. **Die Belegprüfung ersetzt die Prüfung durch den Menschen nicht.**
+- Kriterium der Modellwahl: am wenigsten falsch übernommen, dann am meisten richtig belegt, dann Dauer.
+- Bekannter Fehler auf dem Entwicklungssatz: Nennt ein Angebot zwei verschiedene Lieferzeiten, meldet das Modell nur eine, und sie gilt als belegt. Die Regeln erkennen diesen Widerspruch.
+
+**Umgebung:** Intel i7-12700, 32 GB RAM, RTX 3060 Ti (8 GB), Modell vollständig auf der Grafikkarte, Ollama 0.40.5, Temperatur 0, fester Startwert. llama3.1:latest (Digest `46e0c10c039e`), qwen2.5:7b (Digest `845dbda0ea48`). Ein Durchlauf je Kombination am 03.12.2026; die Dauer gilt ohne das erste Laden des Modells.
+
+**Nachrechnen** (im Projektordner, mit der Umgebung des Backends). Die Ergebnisse liegen in [eval/results](eval/results):
+
+```powershell
+backend\.venv\Scripts\python eval\run_eval.py --set dev --reader ollama --model llama3.1:latest
+```
+
+```powershell
+backend\.venv\Scripts\python eval\run_eval.py --set dev --reader offline
+```
+
+Die Prüfsatz-Läufe nutzen `--set holdout --final` und überschreiben keine vorhandene Ergebnisdatei.
+
+**Wie unberührt war der Prüfsatz?**
+
+- Ein separater KI-Agent hat ihn nur nach einer Formatbeschreibung erzeugt. Regeln, Prompt, Belegprüfung und Modellwahl wurden nie an ihm abgestimmt.
+- Der erste Messlauf war ungültig: Mein Messskript las die Positionsnummern dort als Text, sodass kein Positionswert zugeordnet werden konnte. Korrigiert wurde nur das Laden im Messskript, danach wurde ein zweites Mal gemessen. Die ungültigen Ergebnisse liegen als `invalid_holdout_*` bei.
+- Beim Entwickeln wurde ein Dateiname daraus in einer Git-Meldung sichtbar. Beim zweiten Messlauf hat außerdem eine Stilprüfung einige Zeilen des Erzeugungsskripts ausgegeben (Artikelnamen, ein Lieferant mit Konditionen). Der Code stand da bereits fest und wurde danach nicht geändert.
+- Für künftige Verbesserungen ist deshalb ein neuer Prüfsatz nötig.
+- Alle Daten sind erfunden und klein. Die Zahlen sagen nichts Belastbares über echte Angebote.
 
 ## So wird entschieden
 
@@ -92,8 +144,8 @@ Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann 
 
 ## Bekannte Grenzen
 
-- Die Offline-Regeln sind für die Layouts der erfundenen Beispieldokumente geschrieben. Dass sie dort alles finden, sagt nichts über fremde Angebote. Gemessen wird das erst in der Evaluation (Etappe 5).
-- Der zurückgelegte Prüfsatz in `eval/holdout` wurde von einem separaten KI-Agenten nur nach einer Formatbeschreibung erzeugt. Er wird bis zur Evaluation nicht geöffnet und nicht zum Abstimmen benutzt. Einschränkung: Ein Dateiname daraus ist beim Entwickeln in einer Git-Meldung sichtbar geworden, Inhalte nicht. Auch ist er so erfunden wie der Rest, also kein Ersatz für echte Angebote.
+- Die Offline-Regeln sind für die Layouts der erfundenen Beispieldokumente geschrieben. Auf fremden Layouts finden sie wenig (siehe Evaluation).
+- Das lokale Modell lässt Werte aus und übernimmt vereinzelt falsche als belegt. Während es liest, wartet die Anfrage; eine Warteschlange gibt es nicht.
 - Die Belegprüfung zeigt, dass ein Wert an der Fundstelle steht, nicht, dass er richtig gemeint ist.
 - Die Erkennung verdächtiger Inhalte ist eine Warnung mit wenigen Mustern, kein Schutzfilter.
 - Eingescannte PDFs ohne Textebene werden nicht gelesen (kein OCR). Je Lieferant gibt es ein Angebot.
@@ -107,6 +159,7 @@ Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann 
 - Die PDF-Vorlage nutzt eine Standardschrift für westeuropäische Zeichen; andere Schriftzeichen erscheinen nicht richtig.
 - In der Demo bleiben Änderungen bestehen, bis die Datenbank neu angelegt wird. Einen automatischen Reset gibt es noch nicht.
 - Hochgeladene Dateien liegen in der Datenbank.
+- Die Größe gewöhnlicher Anfragen begrenzt die Anwendung nicht selbst (nur Uploads); in der Online-Demo muss das der vorgeschaltete Server tun.
 - Das Login-Rate-Limit liegt im Arbeitsspeicher: Es gilt für eine Instanz und beginnt nach einem Neustart neu. Verteilte Versuche gegen ein Konto aus vielen Adressen bremst es nicht.
 - Das Sitzungs-Cookie ist als `Secure` markiert. Der Zugriff funktioniert über `localhost` oder HTTPS, nicht über eine IP-Adresse im Netz ohne HTTPS.
 
