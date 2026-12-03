@@ -6,11 +6,13 @@ Angebotsvergleich im strategischen Einkauf: Angebote aus PDF, XLSX oder CSV einl
 
 ![Ablauf in der Demo: Anmelden, Wert prüfen und korrigieren, vergleichen, entscheiden, freigeben, Protokoll](docs/demo.gif)
 
-*English: a portfolio tool for comparing supplier quotes (React, FastAPI, local Ollama only). It reads PDF/XLSX/CSV quotes with rules or a local model, checks every value against its source, compares total cost, and records an approval with a four-eyes rule, an append-only log, a decision paper (PDF, Excel) and e-mail drafts. All data is invented. On a small held-out set of 6 quotes, llama3.1 read 85 of 116 values correctly and the rules 18; see the evaluation section for method and limits. The user interface is German.*
+*English: a portfolio tool for comparing supplier quotes (React, FastAPI, local Ollama only). It reads PDF/XLSX/CSV quotes with rules or a local model, checks every value against its source, compares total cost, and records an approval with a four-eyes rule, an append-only log, a decision paper (PDF, Excel) and e-mail drafts. All data is invented. On a small held-out set of 6 quotes, llama3.1 read 85 of 116 values correctly and the rules 18; see the evaluation section for method and limits. The user interface is German. [Live demo](https://quotepilot-demo-4lie.onrender.com) (free tier, about a minute to wake up).*
 
 ## Online-Demo
 
-Noch nicht veröffentlicht. Vorbereitet ist der Betrieb auf dem Gratis-Tarif von Render ([render.yaml](render.yaml)): Offline-Modus ohne KI, Ein-Klick-Logins, keine eigenen Uploads, Reset alle 6 Stunden. Nach 15 Minuten ohne Zugriff schläft der Dienst und braucht beim nächsten Aufruf etwa eine Minute (Stand 03.12.2026, [Render-Dokumentation](https://render.com/docs/free)). Eine eigene Instanz lässt sich mit [diesem Link](https://render.com/deploy?repo=https://github.com/MaxXSammy/quotepilot) anlegen.
+**<https://quotepilot-demo-4lie.onrender.com>**
+
+Gratis-Tarif von Render ([render.yaml](render.yaml)): Offline-Modus ohne KI, Ein-Klick-Logins, keine eigenen Uploads, nur erfundene Daten. Nach 15 Minuten ohne Zugriff schläft der Dienst; der nächste Aufruf braucht dann etwa eine Minute (Stand 03.12.2026, [Render-Dokumentation](https://render.com/docs/free)). Beim Aufwachen und alle 6 Stunden werden die Daten auf den Ausgangsstand gesetzt. Alle Besucher teilen sich denselben Stand: Hat gerade jemand die Entscheidung freigegeben, ist das bis zum nächsten Reset zu sehen. Eine eigene Instanz lässt sich mit [diesem Link](https://render.com/deploy?repo=https://github.com/MaxXSammy/quotepilot) anlegen.
 
 **Der Ablauf in fünf Schritten:**
 
