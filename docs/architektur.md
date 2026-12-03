@@ -1,6 +1,6 @@
 # QuotePilot: Architektur
 
-Stand: 03.12.2026, Etappe 4.
+Stand: 03.12.2026, Etappe 6.
 
 ## 1. Überblick
 
@@ -20,7 +20,7 @@ flowchart LR
 
 In der Demo und im Docker-Betrieb liefert FastAPI auch das gebaute Frontend aus: **ein Container, eine Adresse**. Damit entfallen CORS und ein eigener Reverse-Proxy, und das Cookie bleibt einfach. In der Entwicklung leitet der Vite-Server `/api` an FastAPI weiter.
 
-## 2. Ordnerstruktur (geplant)
+## 2. Ordnerstruktur
 
 ```
 quotepilot/
@@ -28,14 +28,14 @@ quotepilot/
     app/
       api/            HTTP-Routen, Pydantic-Schemas
       services/       Anwendungsfälle, Rechteprüfung, Audit
-      domain/         tco.py, scoring.py, workflow.py (ohne Datenbank, ohne HTTP)
+      domain/         tco.py, scoring.py, workflow.py, roles.py (ohne Datenbank, ohne HTTP)
       repositories/   einzige Stelle mit Datenbankzugriff
-      extraction/     parser, offline_rules, ollama_client, evidence_check
-      export/         pdf, xlsx, email_templates
-      security/       Passwort, Sitzung, CSRF, Rate-Limit
+      extraction/     parsers, offline, ollama, evidence, suspicious
+      export/         pdf, xlsx, emails
+      security/       passwords, tokens, rate_limit
     migrations/
     tests/
-  frontend/src/       pages, components, api, lib
+  frontend/src/       pages, components, api
   sampledata/         Faktenquelle, Generator, Dokumente, Gold-Daten
   eval/               Skripte, Entwicklungssatz, Prüfsatz, Ergebnisse
   docs/
@@ -57,8 +57,8 @@ Abhängigkeiten zeigen nur nach innen: `api -> services -> domain`. Die Domäne 
 | Excel/CSV | openpyxl, Standardbibliothek | Zellbezüge bleiben erhalten |
 | PDF erzeugen | ReportLab | läuft unter Windows und im Container ohne Systembibliotheken |
 | Passwörter | Argon2 (argon2-cffi) | aktueller Standard |
-| Tests | pytest, Vitest, wenige Playwright-Durchläufe | Schwerpunkt auf Rechenregeln und Rechten |
-| Qualität | Ruff, mypy für `domain`, ESLint | in GitHub Actions |
+| Tests | pytest, Vitest | Schwerpunkt auf Rechenregeln und Rechten; automatische Browsertests gibt es nicht |
+| Qualität | Ruff, mypy für `app`, ESLint | in GitHub Actions |
 
 Versionen sind festgeschrieben (`backend/constraints.txt`, `frontend/package-lock.json`). TypeScript bleibt vorerst auf 5.9, weil typescript-eslint und openapi-typescript neuere Hauptversionen in ihren Vorgaben noch nicht zulassen.
 

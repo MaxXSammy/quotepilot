@@ -1,8 +1,24 @@
 # QuotePilot
 
-Angebotsvergleich im strategischen Einkauf. **In Entwicklung (Etappe 5):** Anmeldung mit Rollen, Einlesen von Angeboten (PDF, XLSX, CSV) mit Regeln ohne KI oder mit einem lokalen Modell über Ollama, Belegprüfung, Prüfen und Korrigieren, Gesamtkostenvergleich, Entscheidung mit Freigabe im Vier-Augen-Prinzip, Protokoll, Entscheidungsvorlage als PDF und Excel und E-Mail-Entwürfe. Alle Beispieldaten sind erfunden. Die [Evaluation](#evaluation) steht unten; die Online-Demo fehlt noch.
+[![CI](https://github.com/MaxXSammy/quotepilot/actions/workflows/ci.yml/badge.svg)](https://github.com/MaxXSammy/quotepilot/actions/workflows/ci.yml)
 
-*English: work in progress. A tool for comparing supplier quotes (React, FastAPI, local Ollama only). So far: login with roles, reading PDF/XLSX/CSV quotes with rules or a local Ollama model, a check of every value against its source, review and correction, total cost comparison, approval with a four-eyes rule, an append-only log, a decision paper (PDF, Excel) and e-mail drafts, all on invented sample data. On a small held-out set of 6 invented quotes, llama3.1 read 85 of 116 values correctly and the rules 18; see the evaluation section for method and limits.*
+Angebotsvergleich im strategischen Einkauf: Angebote aus PDF, XLSX oder CSV einlesen, jeden Wert gegen seine Fundstelle prüfen, Gesamtkosten vergleichen und die Entscheidung im Vier-Augen-Prinzip freigeben. React und FastAPI; das Sprachmodell läuft, wenn überhaupt, nur lokal über Ollama. Alle Beispieldaten sind erfunden.
+
+![Ablauf in der Demo: Anmelden, Wert prüfen und korrigieren, vergleichen, entscheiden, freigeben, Protokoll](docs/demo.gif)
+
+*English: a portfolio tool for comparing supplier quotes (React, FastAPI, local Ollama only). It reads PDF/XLSX/CSV quotes with rules or a local model, checks every value against its source, compares total cost, and records an approval with a four-eyes rule, an append-only log, a decision paper (PDF, Excel) and e-mail drafts. All data is invented. On a small held-out set of 6 quotes, llama3.1 read 85 of 116 values correctly and the rules 18; see the evaluation section for method and limits. The user interface is German.*
+
+## Online-Demo
+
+Noch nicht veröffentlicht. Vorbereitet ist der Betrieb auf dem Gratis-Tarif von Render ([render.yaml](render.yaml)): Offline-Modus ohne KI, Ein-Klick-Logins, keine eigenen Uploads, Reset alle 6 Stunden. Nach 15 Minuten ohne Zugriff schläft der Dienst und braucht beim nächsten Aufruf etwa eine Minute (Stand 03.12.2026, [Render-Dokumentation](https://render.com/docs/free)). Eine eigene Instanz lässt sich mit [diesem Link](https://render.com/deploy?repo=https://github.com/MaxXSammy/quotepilot) anlegen.
+
+**Der Ablauf in fünf Schritten:**
+
+1. Als **Einkäufer** anmelden und die Ausschreibung "Gehäuse- und Befestigungsteile" unter "Prüfen" öffnen.
+2. Bei der Kastor Teile KG fehlt die Fracht: Wert und Grund eintragen.
+3. Unter "Vergleich" Rangfolge und Rechenweg ansehen.
+4. Unter "Freigabe" ein Angebot wählen, begründen und einreichen.
+5. Abmelden, als **Freigeber** anmelden, freigeben, die Vorlage exportieren und das "Protokoll" ansehen.
 
 ## Lokal starten (Docker)
 
@@ -162,6 +178,10 @@ Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann 
 - Gewöhnliche Anfragen sind auf 128 KB begrenzt, Uploads auf 5 MB. Gegen viele gleichzeitige Anfragen schützt die Anwendung nicht.
 - Das Login-Rate-Limit liegt im Arbeitsspeicher: Es gilt für eine Instanz und beginnt nach einem Neustart neu. Verteilte Versuche gegen ein Konto aus vielen Adressen bremst es nicht. Hinter einem vorgeschalteten Server wie bei Render sieht es für alle dieselbe Adresse; in der Demo gibt es keine nutzbaren Passwörter.
 - Das Sitzungs-Cookie ist als `Secure` markiert. Der Zugriff funktioniert über `localhost` oder HTTPS, nicht über eine IP-Adresse im Netz ohne HTTPS.
+
+## Aufbau
+
+Ein Container: FastAPI liefert API und gebautes Frontend, gespeichert wird in SQLite. Gerechnet wird in einer Domäne ohne Datenbank und HTTP; das Modell schlägt nur Werte vor. Diagramme, Sicherheit und Entscheidungen mit ihrem Preis stehen in der [Architektur](docs/architektur.md).
 
 ## Dokumentation
 
