@@ -157,10 +157,10 @@ Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann 
 - Wer einmal mitgewirkt hat, bleibt für diese Ausschreibung von der Freigabe ausgeschlossen. Ohne zweite Person mit Freigaberolle kann nicht freigegeben werden.
 - E-Mail-Entwürfe werden nicht gespeichert. Die Verhandlungsargumente vergleichen Stückpreise nur zwischen Angeboten derselben Währung.
 - Die PDF-Vorlage nutzt eine Standardschrift für westeuropäische Zeichen; andere Schriftzeichen erscheinen nicht richtig.
-- In der Demo bleiben Änderungen bestehen, bis die Datenbank neu angelegt wird. Einen automatischen Reset gibt es noch nicht.
+- Der Demo-Reset (`QP_DEMO_RESET_HOURS`, nur im Demo-Modus) ersetzt die ganze Datenbank samt Protokoll und meldet alle ab. Ohne diese Einstellung bleiben Änderungen bestehen.
 - Hochgeladene Dateien liegen in der Datenbank.
-- Die Größe gewöhnlicher Anfragen begrenzt die Anwendung nicht selbst (nur Uploads); in der Online-Demo muss das der vorgeschaltete Server tun.
-- Das Login-Rate-Limit liegt im Arbeitsspeicher: Es gilt für eine Instanz und beginnt nach einem Neustart neu. Verteilte Versuche gegen ein Konto aus vielen Adressen bremst es nicht.
+- Gewöhnliche Anfragen sind auf 128 KB begrenzt, Uploads auf 5 MB. Gegen viele gleichzeitige Anfragen schützt die Anwendung nicht.
+- Das Login-Rate-Limit liegt im Arbeitsspeicher: Es gilt für eine Instanz und beginnt nach einem Neustart neu. Verteilte Versuche gegen ein Konto aus vielen Adressen bremst es nicht. Hinter einem vorgeschalteten Server wie bei Render sieht es für alle dieselbe Adresse; in der Demo gibt es keine nutzbaren Passwörter.
 - Das Sitzungs-Cookie ist als `Secure` markiert. Der Zugriff funktioniert über `localhost` oder HTTPS, nicht über eine IP-Adresse im Netz ohne HTTPS.
 
 ## Dokumentation

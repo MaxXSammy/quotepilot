@@ -425,6 +425,8 @@ export interface components {
         AppConfig: {
             /** Demo Mode */
             demo_mode: boolean;
+            /** Demo Reset Hours */
+            demo_reset_hours: number;
             /**
              * Extraction Mode
              * @enum {string}
