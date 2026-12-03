@@ -12,6 +12,7 @@ const summary: TenderSummary = {
   quote_count: 1,
   ranked_count: 0,
   open_checks: 1,
+  decision_status: null,
 };
 
 const tender: Tender = {
@@ -36,6 +37,8 @@ const tender: Tender = {
   ],
   sample_quotes_waiting: 2,
   uploads_allowed: false,
+  decision_status: null,
+  locked: false,
 };
 
 const freight: Field = {

@@ -13,6 +13,9 @@ export const amount = (value: string) => amountFormat.format(Number(value));
 export const price = (value: string) => priceFormat.format(Number(value));
 export const count = (value: number) => countFormat.format(value);
 export const day = (value: string) => value.split("-").reverse().join(".");
+const momentFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short" });
+/** A point in time in the reader's own time zone. */
+export const moment = (value: string) => momentFormat.format(new Date(value));
 
 const WORDS: Record<string, Record<string, string>> = {
   freight_term: { amount: "Frachtbetrag", free_house: "frei Haus" },

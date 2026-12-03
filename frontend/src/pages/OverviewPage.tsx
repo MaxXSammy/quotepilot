@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { Session } from "../api/client";
 import { TenderList } from "../components/TenderScope";
 import { Card, PageHeader } from "../components/ui";
+import { DECISION_STATUS } from "../labels";
 
 function Figure({ label, value }: { label: string; value: number }) {
   return (
@@ -38,6 +39,7 @@ export function OverviewPage({ session }: { session: Session }) {
                     <th className="py-2 pr-4">Positionen</th>
                     <th className="py-2 pr-4">Angebote</th>
                     <th className="py-2 pr-4">Prüfpunkte</th>
+                    <th className="py-2 pr-4">Entscheidung</th>
                     <th className="py-2">Vergleich</th>
                   </tr>
                 </thead>
@@ -59,6 +61,16 @@ export function OverviewPage({ session }: { session: Session }) {
                       <td className="py-3 pr-4">{tender.quote_count}</td>
                       <td className="py-3 pr-4">
                         {tender.open_checks ? `${tender.open_checks} offen` : "keine"}
+                      </td>
+                      <td className="py-3 pr-4">
+                        <Link
+                          className="text-blue-800 underline"
+                          to={`/freigabe?ausschreibung=${tender.id}`}
+                        >
+                          {tender.decision_status
+                            ? DECISION_STATUS[tender.decision_status]
+                            : "offen"}
+                        </Link>
                       </td>
                       <td className="py-3">
                         <Link

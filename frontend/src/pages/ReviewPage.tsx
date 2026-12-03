@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ApiError, type Field, type Review, type Session, type Slot } from "../api/client";
 import { useReview, useReviewChange, useTender, type ReviewChange } from "../api/queries";
+import { LockNotice } from "../components/LockNotice";
 import { place, SourceDocumentView } from "../components/SourceDocumentView";
 import { Empty, ErrorState, Loading } from "../components/states";
 import { CurrentTender } from "../components/TenderScope";
@@ -248,14 +249,16 @@ function Quality({
 function ReviewDetail({
   review,
   session,
+  locked,
   onReload,
 }: {
   review: Review;
   session: Session;
+  locked: boolean;
   onReload: () => void;
 }) {
   const save = useReviewChange(review.tender_id, review.quote_id, session.csrf_token);
-  const editable = session.user.roles.includes("buyer");
+  const editable = session.user.roles.includes("buyer") && !locked;
   const [selected, setSelected] = useState(() => {
     const first =
       review.fields.find((field) => field.status === "needs_review") ??
@@ -395,7 +398,17 @@ function ReviewDetail({
   );
 }
 
-function QuoteReview({ tender, quote, session }: { tender: number; quote: number; session: Session }) {
+function QuoteReview({
+  tender,
+  quote,
+  session,
+  locked,
+}: {
+  tender: number;
+  quote: number;
+  session: Session;
+  locked: boolean;
+}) {
   const review = useReview(tender, quote);
   if (!review.data) {
     return (
@@ -409,7 +422,12 @@ function QuoteReview({ tender, quote, session }: { tender: number; quote: number
     );
   }
   return (
-    <ReviewDetail review={review.data} session={session} onReload={() => void review.refetch()} />
+    <ReviewDetail
+      review={review.data}
+      session={session}
+      locked={locked}
+      onReload={() => void review.refetch()}
+    />
   );
 }
 
@@ -467,7 +485,14 @@ function ReviewView({ id, session }: { id: number; session: Session }) {
               </button>
             ))}
           </nav>
-          <QuoteReview key={quote.id} tender={id} quote={quote.id} session={session} />
+          {data.locked && <LockNotice tender={id} />}
+          <QuoteReview
+            key={quote.id}
+            tender={id}
+            quote={quote.id}
+            session={session}
+            locked={data.locked}
+          />
         </>
       )}
     </>

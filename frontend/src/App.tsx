@@ -2,14 +2,14 @@ import { Navigate, Route, Routes } from "react-router";
 import { useSession } from "./api/queries";
 import { Layout } from "./components/Layout";
 import { ErrorState, Loading } from "./components/states";
+import { ApprovalPage } from "./pages/ApprovalPage";
 import { ComparisonPage } from "./pages/ComparisonPage";
+import { LogPage } from "./pages/LogPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewPage } from "./pages/OverviewPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { TenderPage } from "./pages/TenderPage";
 import { UsersPage } from "./pages/UsersPage";
-import { VIEWS } from "./views";
 
 export function App() {
   const session = useSession();
@@ -39,13 +39,8 @@ export function App() {
         <Route path="/ausschreibung" element={<TenderPage session={session.data} />} />
         <Route path="/pruefen" element={<ReviewPage session={session.data} />} />
         <Route path="/vergleich" element={<ComparisonPage session={session.data} />} />
-        {VIEWS.filter((view) => view.stage > 3).map((view) => (
-          <Route
-            key={view.path}
-            path={view.path}
-            element={<PlaceholderPage title={view.title} stage={view.stage} />}
-          />
-        ))}
+        <Route path="/freigabe" element={<ApprovalPage session={session.data} />} />
+        <Route path="/protokoll" element={<LogPage session={session.data} />} />
         {isAdmin && <Route path="/benutzer" element={<UsersPage />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

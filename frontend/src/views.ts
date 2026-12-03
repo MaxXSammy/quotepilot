@@ -1,8 +1,8 @@
 export const VIEWS = [
-  { path: "/", title: "Übersicht", stage: 2 },
-  { path: "/ausschreibung", title: "Ausschreibung", stage: 2 },
-  { path: "/pruefen", title: "Prüfen", stage: 3 },
-  { path: "/vergleich", title: "Vergleich", stage: 2 },
-  { path: "/freigabe", title: "Freigabe", stage: 4 },
-  { path: "/protokoll", title: "Protokoll", stage: 4 },
+  { path: "/", title: "Übersicht" },
+  { path: "/ausschreibung", title: "Ausschreibung" },
+  { path: "/pruefen", title: "Prüfen" },
+  { path: "/vergleich", title: "Vergleich" },
+  { path: "/freigabe", title: "Freigabe" },
+  { path: "/protokoll", title: "Protokoll" },
 ] as const;
