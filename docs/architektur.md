@@ -61,7 +61,7 @@ Abhängigkeiten zeigen nur nach innen: `api -> services -> domain`. Die Domäne 
 | Tests | pytest, Vitest, wenige Playwright-Durchläufe | Schwerpunkt auf Rechenregeln und Rechten |
 | Qualität | Ruff, mypy für `domain`, ESLint | in GitHub Actions |
 
-Versionen werden in Etappe 1 festgeschrieben (Lockfiles).
+Versionen sind festgeschrieben (`backend/constraints.txt`, `frontend/package-lock.json`). TypeScript bleibt vorerst auf 5.9, weil typescript-eslint und openapi-typescript neuere Hauptversionen in ihren Vorgaben noch nicht zulassen.
 
 ## 4. Auslesen und Belegprüfung
 
