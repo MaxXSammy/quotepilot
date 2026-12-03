@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.config import Settings
@@ -165,12 +165,15 @@ class Standin:
             {"terms": [{"field": "payment_days", "value": "30", "line": 0}], "prices": []}
         )
         self.requests: list[dict[str, Any]] = []
+        # Something that happens while the model is reading.
+        self.meanwhile: Callable[[], None] = lambda: None
         standin = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self) -> None:  # noqa: N802
                 body = self.rfile.read(int(self.headers["Content-Length"]))
                 standin.requests.append(json.loads(body))
+                standin.meanwhile()
                 answer = json.dumps({"message": {"content": standin.content}}).encode()
                 self.send_response(standin.status)
                 self.send_header("Location", "http://example.invalid/api/chat")
@@ -284,6 +287,24 @@ def test_without_an_answer_no_quote_is_added(local_ai: TestClient, standin: Stan
     assert response.status_code == 503
     assert "Ollama" in response.json()["detail"]
     assert local_ai.get("/api/tenders/2").json() == before
+
+
+def test_a_change_made_while_the_model_reads_wins(local_ai: TestClient, standin: Standin) -> None:
+    headers = demo_login(local_ai)
+    before = local_ai.get("/api/tenders/2").json()
+
+    def someone_else() -> None:
+        # Stands for a submitted decision or a correction: both raise the version.
+        with Session(local_ai.app.state.engine) as db:  # type: ignore[attr-defined]
+            db.execute(text("UPDATE tender SET version = version + 1 WHERE id = 2"))
+            db.commit()
+
+    standin.meanwhile = someone_else
+
+    response = local_ai.post("/api/tenders/2/sample-quotes", headers=headers)
+
+    assert response.status_code == 409
+    assert local_ai.get("/api/tenders/2").json()["quotes"] == before["quotes"]
 
 
 # --- recorded runs ----------------------------------------------------------------------

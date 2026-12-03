@@ -7,8 +7,8 @@ proposal runs through the same evidence check as the rule based ones.
 
 import contextlib
 import hashlib
+import http.client
 import json
-import urllib.error
 import urllib.request
 from collections.abc import Sequence
 from decimal import Decimal, InvalidOperation
@@ -124,7 +124,7 @@ def _post(url: str, payload: dict[str, Any], timeout: float) -> dict[str, Any]:
     try:
         with opener.open(request, timeout=timeout) as response:
             answer: dict[str, Any] = json.load(response)
-    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as error:
+    except (OSError, http.client.HTTPException, ValueError) as error:
         raise ExtractionFailed(
             "Das lokale KI-Modell antwortet nicht. Läuft Ollama, und ist das Modell geladen?"
         ) from error
