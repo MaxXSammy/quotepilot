@@ -5,11 +5,13 @@ That is why a person still reviews the quotes.
 """
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 
 from app.extraction import numbers
 from app.extraction.model import Locator, ParsedDocument, Proposal
+from app.extraction.offline import Article
 
 WHOLE_QUOTE_KEYS = {
     "currency",
@@ -84,7 +86,21 @@ def _locate(document: ParsedDocument, proposal: Proposal) -> Locator:
     )
 
 
-def problem(document: ParsedDocument, proposal: Proposal, decimal_comma: bool) -> str | None:
+def _belongs(document: ParsedDocument, proposal: Proposal, articles: Sequence[Article]) -> bool:
+    """The claimed line, or the nearest article named above it, is the claimed position."""
+    for row in range(proposal.row, -1, -1):
+        named = {a.number for a in articles if a.matches(document.rows[row].text)}
+        if named:
+            return proposal.position in named
+    return False
+
+
+def problem(
+    document: ParsedDocument,
+    proposal: Proposal,
+    decimal_comma: bool,
+    articles: Sequence[Article] = (),
+) -> str | None:
     """Why the proposal cannot be trusted, or None if the source supports it."""
     if not 0 <= proposal.row < len(document.rows):
         return "not_found_in_source"
@@ -106,7 +122,11 @@ def problem(document: ParsedDocument, proposal: Proposal, decimal_comma: bool) -
         found = numbers.in_cell(cells[0], decimal_comma)
     else:
         found = [n for cell in cells for n in numbers.in_cell(cell, decimal_comma)]
-    return None if _supported(proposal, found, proposal.quote) else "not_found_in_source"
+    if not _supported(proposal, found, proposal.quote):
+        return "not_found_in_source"
+    if proposal.position is not None and articles and not _belongs(document, proposal, articles):
+        return "wrong_article"
+    return None
 
 
 def _same(value: str) -> str:
@@ -116,7 +136,9 @@ def _same(value: str) -> str:
         return value
 
 
-def check(document: ParsedDocument, proposals: list[Proposal]) -> list[Draft]:
+def check(
+    document: ParsedDocument, proposals: list[Proposal], articles: Sequence[Article] = ()
+) -> list[Draft]:
     """One draft per field. Contradicting statements are never resolved by guessing."""
     decimal_comma = numbers.uses_decimal_comma(document)
     groups: dict[tuple[str, int | None, int | None], list[Proposal]] = {}
@@ -127,10 +149,10 @@ def check(document: ParsedDocument, proposals: list[Proposal]) -> list[Draft]:
     for (key, position, tier_no), group in groups.items():
         stated = [p for p in group if p.value is not None] or group
         distinct = list(dict.fromkeys(_same(p.value) for p in stated if p.value is not None))
-        problems = [problem(document, p, decimal_comma) for p in stated]
+        problems = [problem(document, p, decimal_comma, articles) for p in stated]
         # Prefer a statement the source supports as the one to show.
         best = next((p for p, why in zip(stated, problems, strict=True) if why is None), stated[0])
-        reason = problem(document, best, decimal_comma)
+        reason = problem(document, best, decimal_comma, articles)
         value = best.value
         candidates: list[str] = []
         if len(distinct) > 1:

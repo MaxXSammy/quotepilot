@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import type { QuoteAdded, Tender } from "../api/client";
-import { useLoadSampleQuote, useUploadQuote } from "../api/queries";
+import { useConfig, useLoadSampleQuote, useUploadQuote } from "../api/queries";
 import { input, primaryButton, secondaryButton } from "./ui";
 
 function Added({ tender, quote }: { tender: number; quote: QuoteAdded }) {
@@ -18,10 +18,19 @@ function Added({ tender, quote }: { tender: number; quote: QuoteAdded }) {
   );
 }
 
+/** A local model needs far longer than the rules; say so while waiting. */
+function useReading() {
+  const config = useConfig();
+  return config.data?.extraction_mode === "ollama"
+    ? "Das lokale Modell liest, das kann dauern …"
+    : "Liest das Dokument …";
+}
+
 function Upload({ tender, csrfToken }: { tender: number; csrfToken: string }) {
   const upload = useUploadQuote(tender, csrfToken);
   const [supplier, setSupplier] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const reading = useReading();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,7 +71,7 @@ function Upload({ tender, csrfToken }: { tender: number; csrfToken: string }) {
         />
       </label>
       <button type="submit" className={primaryButton} disabled={!file || upload.isPending}>
-        {upload.isPending ? "Liest das Dokument …" : "Hochladen"}
+        {upload.isPending ? reading : "Hochladen"}
       </button>
       {upload.isSuccess && <Added tender={tender} quote={upload.data} />}
       {upload.isError && (
@@ -77,6 +86,7 @@ function Upload({ tender, csrfToken }: { tender: number; csrfToken: string }) {
 /** Shown to buyers only; the backend enforces that. */
 export function AddQuote({ tender, csrfToken }: { tender: Tender; csrfToken: string }) {
   const sample = useLoadSampleQuote(tender.id, csrfToken);
+  const reading = useReading();
   return (
     <div className="mt-3 space-y-3 text-sm">
       {tender.sample_quotes_waiting > 0 && (
@@ -87,7 +97,7 @@ export function AddQuote({ tender, csrfToken }: { tender: Tender; csrfToken: str
           onClick={() => sample.mutate()}
         >
           {sample.isPending
-            ? "Liest das Dokument …"
+            ? reading
             : `Beispiel-Angebot laden (${tender.sample_quotes_waiting} übrig)`}
         </button>
       )}

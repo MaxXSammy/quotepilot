@@ -79,9 +79,14 @@ flowchart LR
   I -->|fehlt, mehrdeutig, widersprüchlich| K[Prüfung nötig]
 ```
 
-- Beide Extraktoren liefern dasselbe Format. Die Belegprüfung ist für beide gleich.
+- Beide Extraktoren liefern dasselbe Format. Die Belegprüfung ist für beide gleich. Es läuft immer genau einer (`QP_EXTRACTION_MODE`), und die Oberfläche zeigt, welcher.
+- Das Modell nennt nur Wert und Zeilennummer. Das Zitat nimmt der Code selbst aus dem Dokument, das Modell kann also keines erfinden.
+- Die Belegprüfung verlangt bei Positionswerten, dass die Fundstelle oder die nächste Artikelzeile darüber zum Artikel gehört.
+- Antwortet Ollama nicht oder falsch, wird kein Angebot angelegt. Es gibt keinen stillen Wechsel auf die Regeln.
 - Das LLM bekommt keine Werkzeuge, rechnet nicht und schreibt nicht in die Datenbank. Seine Antwort muss ein Pydantic-Schema erfüllen.
-- Dokumenttext steht im Prompt in einem klar abgegrenzten Datenblock. Verdächtige Muster werden markiert.
+- Dokumenttext steht im Prompt in einem Datenblock, dessen Markierung aus dem Inhalt berechnet wird und deshalb nicht im Dokument vorweggenommen werden kann. Unsichtbarer Text wird dem Modell nicht geschickt. Verdächtige Muster werden markiert.
+- Als Adresse für Ollama sind nur lokale Rechner erlaubt; Proxy und Weiterleitungen sind abgeschaltet.
+- **Gespeicherte Läufe:** `sampledata/ollama_runs.json` enthält echte Läufe auf den Beispieldokumenten, erkannt über die Prüfsumme der Datei. Die Ansicht "Prüfen" zeigt sie als gespeichert neben den aktuellen Werten und ändert nichts.
 - **Grenze:** Die Belegprüfung zeigt, dass ein Wert im Dokument steht, nicht, dass er richtig gemeint ist. Deshalb bleibt die Prüfung durch den Menschen Teil des Ablaufs.
 - **Grenze:** Die Offline-Regeln sind auf die Layouts der Beispieldaten ausgelegt. Das gehört ins README.
 
@@ -123,7 +128,7 @@ Vorbereitet durch: Zugriff nur über Repositories, Migrationen mit Alembic. Beim
 
 - **Lokal:** Docker Compose mit einem Dienst und einem Volume. Ollama läuft auf dem Rechner selbst und wird über `host.docker.internal` erreicht.
 - **Demo:** derselbe Container im Offline-Modus mit gespeicherten Ollama-Ergebnissen. Der Hoster wird erst nach Prüfung der dann aktuellen Angebote vorgeschlagen. Die Architektur verträgt flüchtigen Speicher, weil die Beispieldaten beim Start neu geladen werden.
-- **Entwicklungsrechner:** i7-12700, 32 GB RAM, RTX 3060 Ti (8 GB). Vorhandene Ollama-Modelle: `qwen2.5:7b`, `llama3.1`, `qwen2.5vl:7b`. Das Modell wird in Etappe 5 anhand des Entwicklungssatzes gewählt.
+- **Entwicklungsrechner:** i7-12700, 32 GB RAM, RTX 3060 Ti (8 GB). Vorhandene Ollama-Modelle: `qwen2.5:7b`, `llama3.1`, `qwen2.5vl:7b`. Die Modellwahl am Entwicklungssatz steht im README.
 
 ## 8. Entscheidungen
 

@@ -1,9 +1,13 @@
+from datetime import date
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.domain.scoring import Status
-from app.extraction.model import Flag, Kind, Locator, Row
-from app.repositories.models import FieldValue, Quote
-from app.services import corrections, texts
+from app.extraction.model import Flag, Kind, Locator, ParsedDocument, Row
+from app.extraction.offline import Article
+from app.extraction.readers import Mode
+from app.repositories.models import Document, FieldValue, Quote
+from app.services import corrections, stored_runs, texts
 from app.services.tenders import Comparison
 
 
@@ -31,12 +35,42 @@ class QuoteAdded(BaseModel):
     supplier: str
 
 
+class ReadingOut(BaseModel):
+    """How the values of a document were read when it was added."""
+
+    mode: Mode
+    model: str | None
+    duration_ms: int
+
+
+class StoredValueOut(BaseModel):
+    key: str
+    label: str
+    value: str | None
+    status: str
+    note: str | None
+    # Equal to the value shown in the review today.
+    same: bool
+
+
+class StoredRunOut(BaseModel):
+    """A recorded Ollama run on exactly this file. Display only."""
+
+    model: str
+    recorded_on: date
+    hardware: str
+    duration_ms: int
+    values: list[StoredValueOut]
+
+
 class DocumentOut(BaseModel):
     id: int
     filename: str
     kind: Kind
     flags: list[Flag]
     rows: list[Row]
+    reading: ReadingOut | None
+    stored_run: StoredRunOut | None
 
 
 class FieldOut(BaseModel):
@@ -79,7 +113,13 @@ class ReviewOut(BaseModel):
     slots: list[SlotOut]
 
     @classmethod
-    def build(cls, comparison: Comparison, quote: Quote, names: dict[int, str]) -> "ReviewOut":
+    def build(
+        cls,
+        comparison: Comparison,
+        quote: Quote,
+        names: dict[int, str],
+        recording: stored_runs.Recording | None = None,
+    ) -> "ReviewOut":
         tender = comparison.tender
         result = next(r for r in comparison.results if r.quote.id == quote.id)
         numbers = {p.id: p.number for p in tender.positions}
@@ -128,6 +168,59 @@ class ReviewOut(BaseModel):
                 if (position.id, key) not in taken and not (tiered and key == "price")
             ]
 
+        articles = [Article(p.number, p.article) for p in tender.positions]
+
+        def stored(document: Document) -> StoredRunOut | None:
+            if recording is None:
+                return None
+            recorded = next((d for d in recording.documents if d.sha256 == document.sha256), None)
+            if recorded is None:
+                return None
+            parsed = ParsedDocument.model_validate(document.parsed)
+            read = {
+                (d.position, d.tier_no, d.key): d
+                for d in stored_runs.drafts(recorded, parsed, articles)
+            }
+            current = {
+                (numbers.get(row.position_id or 0), row.tier_no, row.key): row.value
+                for row in quote.values
+                if row.document_id == document.id
+            }
+
+            def place(key: tuple[int | None, int | None, str]) -> tuple[int, int, int]:
+                return key[0] or 0, key[1] or 0, order.index(key[2]) if key[2] in order else 99
+
+            values = []
+            for key in sorted(read.keys() | current.keys(), key=place):
+                position, tier_no, name = key
+                draft = read.get(key)
+                value = None if draft is None else draft.value
+                values.append(
+                    StoredValueOut(
+                        key=name,
+                        label=texts.field_label(name, position, tier_no),
+                        value=value,
+                        status="missing" if draft is None else draft.status,
+                        note=None
+                        if draft is None
+                        else texts.review_note(draft.review_reason, draft.candidates),
+                        same=stored_runs.same(value, current.get(key)),
+                    )
+                )
+            return StoredRunOut(
+                model=recording.model,
+                recorded_on=recording.recorded_on,
+                hardware=recording.hardware,
+                duration_ms=recorded.duration_ms,
+                values=values,
+            )
+
+        def reading(document: Document) -> ReadingOut | None:
+            if not document.runs:
+                return None
+            run = document.runs[-1]
+            return ReadingOut.model_validate(run, from_attributes=True)
+
         reasons = [texts.issue(issue) for issue in result.outcome.issues]
         reasons += [texts.exclusion(r, comparison.knockout) for r in result.outcome.exclusions]
         return cls(
@@ -145,6 +238,8 @@ class ReviewOut(BaseModel):
                     kind=document.kind,
                     flags=[Flag.model_validate(flag) for flag in document.flags],
                     rows=[Row.model_validate(row) for row in document.parsed["rows"]],
+                    reading=reading(document),
+                    stored_run=stored(document),
                 )
                 for document in quote.documents
             ],

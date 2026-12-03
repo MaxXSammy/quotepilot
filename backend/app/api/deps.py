@@ -5,9 +5,10 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.domain.roles import Role
+from app.extraction import readers
 from app.repositories.models import User, UserSession
 from app.security import tokens
-from app.services import auth
+from app.services import auth, stored_runs
 
 SESSION_COOKIE = "qp_session"
 CSRF_HEADER = "X-CSRF-Token"
@@ -17,6 +18,21 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 def get_settings(request: Request) -> Settings:
     settings: Settings = request.app.state.settings
     return settings
+
+
+def get_reader(request: Request) -> readers.Reader:
+    settings = get_settings(request)
+    if settings.extraction_mode == "offline":
+        return readers.rules
+    return readers.local_model(
+        url=settings.ollama_url,
+        model=settings.ollama_model,
+        timeout=settings.ollama_timeout_seconds,
+    )
+
+
+def get_recording(request: Request) -> stored_runs.Recording | None:
+    return stored_runs.load(get_settings(request).sample_data_dir)
 
 
 def get_db(request: Request) -> Iterator[Session]:

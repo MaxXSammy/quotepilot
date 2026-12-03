@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { ApiError, type Field, type Review, type Session, type Slot } from "../api/client";
 import { useReview, useReviewChange, useTender, type ReviewChange } from "../api/queries";
 import { LockNotice } from "../components/LockNotice";
+import { ReadBy, StoredRun } from "../components/Reading";
 import { place, SourceDocumentView } from "../components/SourceDocumentView";
 import { Empty, ErrorState, Loading } from "../components/states";
 import { CurrentTender } from "../components/TenderScope";
@@ -385,10 +386,12 @@ function ReviewDetail({
                 <p className="mb-2 text-sm text-slate-600">
                   {document.filename} · ausgelesener Text, die markierte Zeile ist die Fundstelle
                 </p>
+                <ReadBy reading={document.reading} />
                 <SourceDocumentView
                   document={document}
                   marked={current?.document_id === document.id ? current.locator : null}
                 />
+                {document.stored_run && <StoredRun run={document.stored_run} />}
               </div>
             ))}
           </Card>

@@ -46,6 +46,8 @@ class SessionOut(BaseModel):
 class AppConfig(BaseModel):
     demo_mode: bool
     extraction_mode: Literal["offline", "ollama"]
+    # Only named in Ollama mode.
+    model: str | None
 
 
 class Health(BaseModel):

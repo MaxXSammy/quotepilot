@@ -1053,12 +1053,24 @@
               "ollama"
             ],
             "title": "Extraction Mode"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
           }
         },
         "type": "object",
         "required": [
           "demo_mode",
-          "extraction_mode"
+          "extraction_mode",
+          "model"
         ],
         "title": "AppConfig"
       },
@@ -1473,6 +1485,26 @@
             },
             "type": "array",
             "title": "Rows"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stored_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoredRunOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1481,7 +1513,9 @@
           "filename",
           "kind",
           "flags",
-          "rows"
+          "rows",
+          "reading",
+          "stored_run"
         ],
         "title": "DocumentOut"
       },
@@ -2158,6 +2192,41 @@
         ],
         "title": "QuoteAdded"
       },
+      "ReadingOut": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "offline",
+              "ollama"
+            ],
+            "title": "Mode"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "model",
+          "duration_ms"
+        ],
+        "title": "ReadingOut",
+        "description": "How the values of a document were read when it was added."
+      },
       "ResultOut": {
         "properties": {
           "quote_id": {
@@ -2623,6 +2692,96 @@
           "excluded"
         ],
         "title": "Status"
+      },
+      "StoredRunOut": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "recorded_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Recorded On"
+          },
+          "hardware": {
+            "type": "string",
+            "title": "Hardware"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/StoredValueOut"
+            },
+            "type": "array",
+            "title": "Values"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "recorded_on",
+          "hardware",
+          "duration_ms",
+          "values"
+        ],
+        "title": "StoredRunOut",
+        "description": "A recorded Ollama run on exactly this file. Display only."
+      },
+      "StoredValueOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "same": {
+            "type": "boolean",
+            "title": "Same"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value",
+          "status",
+          "note",
+          "same"
+        ],
+        "title": "StoredValueOut"
       },
       "SubscoresOut": {
         "properties": {

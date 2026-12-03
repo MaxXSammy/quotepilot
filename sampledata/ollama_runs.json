@@ -1,0 +1,1627 @@
+{
+ "model": "llama3.1:latest",
+ "model_digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+ "ollama_version": "0.40.5",
+ "hardware": "12th Gen Intel(R) Core(TM) i7-12700, 32 GB RAM, NVIDIA GeForce RTX 3060 Ti, 8192 MiB",
+ "recorded_on": "2026-12-03",
+ "documents": [
+  {
+   "file": "nordwerk.xlsx",
+   "sha256": "e7e8c847610c0ee61c92102f652c9b3c3e96d18c026dd670b8fdf67feff8e1ba",
+   "duration_ms": 5949,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Währung | EUR",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Fracht | 280,00 EUR pauschal",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "280.00",
+     "quote": "Fracht | 280,00 EUR pauschal",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "2",
+     "quote": "Skonto | 2 % bei Zahlung innerhalb von 14 Tagen",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Skonto | 2 % bei Zahlung innerhalb von 14 Tagen",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "30",
+     "quote": "Zahlungsziel | 30 Tage netto",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "21",
+     "quote": "Lieferzeit | 21 Tage",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001 | ja",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "tier_min_qty",
+     "position": 1,
+     "tier_no": 1,
+     "value": "1",
+     "quote": "1 | Aluminiumgehäuse AG-200 | 5 | 1 | 1",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "tier_price",
+     "position": 1,
+     "tier_no": 1,
+     "value": "5.00",
+     "quote": "1 | Aluminiumgehäuse AG-200 | 5 | 1 | 1",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1 | Aluminiumgehäuse AG-200 | 5 | 1 | 1",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "tier_min_qty",
+     "position": 1,
+     "tier_no": 2,
+     "value": "1000",
+     "quote": "1000",
+     "row": 11,
+     "cell": 4
+    },
+    {
+     "key": "tier_price",
+     "position": 1,
+     "tier_no": 2,
+     "value": "4.6",
+     "quote": "4.6",
+     "row": 11,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1 | Aluminiumgehäuse AG-200 | 4.6 | 1 | 1000",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "0.42",
+     "quote": "0.42",
+     "row": 12,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 12,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "3.1",
+     "quote": "3.1",
+     "row": 13,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "100",
+     "quote": "100",
+     "row": 13,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "1.15",
+     "quote": "1.15",
+     "row": 14,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 14,
+     "cell": 3
+    }
+   ]
+  },
+  {
+   "file": "alpentec.pdf",
+   "sha256": "ecb7b5e9838e0a0c350e428d8ca763237dcc9953c83e0093cf0c7567e8e12868",
+   "duration_ms": 5772,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "CHF",
+     "quote": "Alle Preise in CHF, netto ohne Umsatzsteuer.",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Fracht: 350,00 CHF pauschal",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "350.00",
+     "quote": "Fracht: 350,00 CHF pauschal",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "0",
+     "quote": "Skonto: keiner",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": null,
+     "quote": "Skonto: keiner",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "45",
+     "quote": "Zahlungsziel: 45 Tage netto",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Lieferzeit: 14 Tage",
+     "row": 12,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001: ja",
+     "row": 13,
+     "cell": null
+    },
+    {
+     "key": "tier_min_qty",
+     "position": 1,
+     "tier_no": 1,
+     "value": "1",
+     "quote": "1. Aluminiumgehäuse AG-200 4,70 CHF je 1 Stk",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "tier_price",
+     "position": 1,
+     "tier_no": 1,
+     "value": "4.70",
+     "quote": "1. Aluminiumgehäuse AG-200 4,70 CHF je 1 Stk",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1. Aluminiumgehäuse AG-200 4,70 CHF je 1 Stk",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "tier_min_qty",
+     "position": 1,
+     "tier_no": 2,
+     "value": "900",
+     "quote": "Staffel: ab 900 Stk 4,55 CHF je 1 Stk",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "tier_price",
+     "position": 1,
+     "tier_no": 2,
+     "value": "4.55",
+     "quote": "Staffel: ab 900 Stk 4,55 CHF je 1 Stk",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "Staffel: ab 900 Stk 4,55 CHF je 1 Stk",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "0.39",
+     "quote": "2. Dichtung DR-45 0,39 CHF je 1 Stk",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "2. Dichtung DR-45 0,39 CHF je 1 Stk",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "2.85",
+     "quote": "3. Schraubenset M4 2,85 CHF je 100 Stk",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "100",
+     "quote": "3. Schraubenset M4 2,85 CHF je 100 Stk",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "1.08",
+     "quote": "4. Montagewinkel MW-7 1,08 CHF je 1 Stk",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1",
+     "quote": "4. Montagewinkel MW-7 1,08 CHF je 1 Stk",
+     "row": 8,
+     "cell": null
+    }
+   ]
+  },
+  {
+   "file": "veltrin.csv",
+   "sha256": "49bc2460fcffb2b1f374f20450ea8da9c2ba1e2ce2f09d32bfbc7e58be6e0bb8",
+   "duration_ms": 6025,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Aluminiumgehäuse AG-200 | 4,85 | EUR | 1",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "free_house",
+     "quote": "Lieferbedingung | frei Haus",
+     "row": 2,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "3",
+     "quote": "Skonto | 3 % bei Zahlung innerhalb von 10 Tagen",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": "10",
+     "quote": "Skonto | 3 % bei Zahlung innerhalb von 10 Tagen",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "30",
+     "quote": "Zahlungsziel | 30 Tage netto",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "28",
+     "quote": "Lieferzeit | 4 Wochen",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001 | ja",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "4.85",
+     "quote": "4,85",
+     "row": 8,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 8,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "0.40",
+     "quote": "0,40",
+     "row": 9,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 9,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "2.95",
+     "quote": "2,95",
+     "row": 10,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "100",
+     "quote": "100",
+     "row": 10,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "0.98",
+     "quote": "0,98",
+     "row": 11,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 11,
+     "cell": 3
+    },
+    {
+     "key": "moq",
+     "position": 4,
+     "tier_no": null,
+     "value": "2500",
+     "quote": "2.500",
+     "row": 11,
+     "cell": 4
+    }
+   ]
+  },
+  {
+   "file": "kastor.pdf",
+   "sha256": "073ff7b35bd0782ee7816e38b698bf0f1b4d0ed88cceae490fea013790110650",
+   "duration_ms": 6078,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "1. Aluminiumgehäuse AG-200 4,55 EUR je 1 Stück",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "2. Dichtung DR-45 0,38 EUR je 1 Stück",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "4. Montagewinkel MW-7 1,05 EUR je 1 Stück",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Zahlbar innerhalb 14 Tagen netto.",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Versandkosten: nach Aufwand, Details folgen.",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "2",
+     "quote": "Bei Zahlung innerhalb von 14 Tagen gewähren wir 2 % Skonto.",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Bei Zahlung innerhalb von 14 Tagen gewähren wir 2 % Skonto.",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Zahlbar innerhalb 14 Tagen netto.",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "18",
+     "quote": "Lieferzeit: 18 Tage ab Bestelleingang.",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "false",
+     "quote": "ISO 9001: nicht zertifiziert",
+     "row": 12,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "4.55",
+     "quote": "1. Aluminiumgehäuse AG-200 4,55 EUR je 1 Stück",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1. Aluminiumgehäuse AG-200 4,55 EUR je 1 Stück",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "0.38",
+     "quote": "2. Dichtung DR-45 0,38 EUR je 1 Stück",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "2. Dichtung DR-45 0,38 EUR je 1 Stück",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "2.80",
+     "quote": "3. Schraubenset M4 2,80 EUR je 100 Stück",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "100",
+     "quote": "3. Schraubenset M4 2,80 EUR je 100 Stück",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "1.05",
+     "quote": "4. Montagewinkel MW-7 1,05 EUR je 1 Stück",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1",
+     "quote": "4. Montagewinkel MW-7 1,05 EUR je 1 Stück",
+     "row": 7,
+     "cell": null
+    }
+   ]
+  },
+  {
+   "file": "brightforge.pdf",
+   "sha256": "28348dc444ea1fa99f4a56fb75b578afad1ba9bfabc8dbf187fabb8649fb07a2",
+   "duration_ms": 5169,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "All prices in EUR, net.",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Freight: EUR 190.00 flat",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "190.00",
+     "quote": "Freight: EUR 190.00 flat",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "0",
+     "quote": "No cash discount.",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": null,
+     "quote": "No cash discount.",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "30",
+     "quote": "Payment terms: 30 days net",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "49",
+     "quote": "Lead time: 7 weeks",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001 certified: yes",
+     "row": 12,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "4.40",
+     "quote": "1. Aluminiumgehäuse AG-200 EUR 4.40 per 1 pcs",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1. Aluminiumgehäuse AG-200 EUR 4.40 per 1 pcs",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "0.36",
+     "quote": "2. Dichtung DR-45 EUR 0.36 per 1 pcs",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "2. Dichtung DR-45 EUR 0.36 per 1 pcs",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "2.60",
+     "quote": "3. Schraubenset M4 EUR 2.60 per 100 pcs",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "100",
+     "quote": "3. Schraubenset M4 EUR 2.60 per 100 pcs",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "0.99",
+     "quote": "4. Montagewinkel MW-7 EUR 0.99 per 1 pcs",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1",
+     "quote": "4. Montagewinkel MW-7 EUR 0.99 per 1 pcs",
+     "row": 7,
+     "cell": null
+    }
+   ]
+  },
+  {
+   "file": "cartonix.xlsx",
+   "sha256": "4a23f53a1f4f10d575f9c1eaf1a9b05260e79a2079073b11ed26f6021a90070f",
+   "duration_ms": 5860,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Währung | EUR",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Fracht | 220,00 EUR pauschal",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "220.00",
+     "quote": "Fracht | 220,00 EUR pauschal",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "2",
+     "quote": "Skonto | 2 % bei Zahlung innerhalb von 14 Tagen",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Skonto | 2 % bei Zahlung innerhalb von 14 Tagen",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "30",
+     "quote": "Zahlungsziel | 30 Tage netto",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Lieferzeit | 14 Tage",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001 | ja",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "tier_min_qty",
+     "position": 1,
+     "tier_no": 1,
+     "value": "1",
+     "quote": "1 | Faltkarton FK-40 | 0.62 | 1 | 1",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "tier_price",
+     "position": 1,
+     "tier_no": 1,
+     "value": "0.62",
+     "quote": "0.62",
+     "row": 10,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1 | Faltkarton FK-40 | 0.62 | 1 | 1",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "tier_min_qty",
+     "position": 1,
+     "tier_no": 2,
+     "value": "5000",
+     "quote": "5000",
+     "row": 11,
+     "cell": 4
+    },
+    {
+     "key": "tier_price",
+     "position": 1,
+     "tier_no": 2,
+     "value": "0.55",
+     "quote": "0.55",
+     "row": 11,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1 | Faltkarton FK-40 | 0.55 | 1 | 5000",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "1.1",
+     "quote": "1.1",
+     "row": 12,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 12,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "8.4",
+     "quote": "8.4",
+     "row": 13,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 13,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "12.5",
+     "quote": "12.5",
+     "row": 14,
+     "cell": 2
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1000",
+     "quote": "1000",
+     "row": 14,
+     "cell": 3
+    }
+   ]
+  },
+  {
+   "file": "papyra.pdf",
+   "sha256": "93ae5211a94a2082f88d05c949bdeb3e8e338b056c67038ea75cd23b75743941",
+   "duration_ms": 6413,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Alle Preise in EUR, netto ohne Umsatzsteuer.",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Fracht: 150,00 EUR pauschal",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "150.0",
+     "quote": "Fracht: 150,00 EUR pauschal",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "0",
+     "quote": "Skonto: keiner",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": null,
+     "quote": "Skonto: keiner",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "14",
+     "quote": "Zahlungsziel: 14 Tage netto",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "10",
+     "quote": "Lieferzeit: 10 Tage",
+     "row": 12,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001: ja",
+     "row": 13,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "0.58",
+     "quote": "1. Faltkarton FK-40 0,58 EUR je 1 Stk",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1. Faltkarton FK-40 0,58 EUR je 1 Stk",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "1.05",
+     "quote": "2. Klebeband KB-50 1,05 EUR je 1 Stk",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "2. Klebeband KB-50 1,05 EUR je 1 Stk",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "7.90",
+     "quote": "3. Luftpolsterfolie LP-100 7,90 EUR je 1 Stk",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "1",
+     "quote": "3. Luftpolsterfolie LP-100 7,90 EUR je 1 Stk",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "13.0",
+     "quote": "4. Versandetikett VE-10 13,00 EUR je 1.000 Stk",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1000",
+     "quote": "4. Versandetikett VE-10 13,00 EUR je 1.000 Stk",
+     "row": 8,
+     "cell": null
+    }
+   ]
+  },
+  {
+   "file": "boxwell.pdf",
+   "sha256": "e7efcae31c62a2001fb535d0d29232c18b81809fe0d17e304457850134980205",
+   "duration_ms": 5342,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "USD",
+     "quote": "All prices in USD, net.",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "amount",
+     "quote": "Freight: USD 260.00 flat",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "260.00",
+     "quote": "Freight: USD 260.00 flat",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "0",
+     "quote": "No cash discount.",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": null,
+     "quote": "No cash discount.",
+     "row": 9,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "60",
+     "quote": "Payment terms: 60 days net",
+     "row": 10,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "28",
+     "quote": "Lead time: 28 days",
+     "row": 11,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "false",
+     "quote": "ISO 9001 certified: no",
+     "row": 12,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "0.57",
+     "quote": "1. Faltkarton FK-40 USD 0.57 per 1 pcs",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1. Faltkarton FK-40 USD 0.57 per 1 pcs",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "0.98",
+     "quote": "2. Klebeband KB-50 USD 0.98 per 1 pcs",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "2. Klebeband KB-50 USD 0.98 per 1 pcs",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "8.10",
+     "quote": "3. Luftpolsterfolie LP-100 USD 8.10 per 1 pcs",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "1",
+     "quote": "3. Luftpolsterfolie LP-100 USD 8.10 per 1 pcs",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "11.80",
+     "quote": "4. Versandetikett VE-10 USD 11.80 per 1,000 pcs",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1000",
+     "quote": "4. Versandetikett VE-10 USD 11.80 per 1,000 pcs",
+     "row": 7,
+     "cell": null
+    }
+   ]
+  },
+  {
+   "file": "seiler.csv",
+   "sha256": "13e8c92a2461695f761eb1be0f9431056ceb3304f96c7ea9395c2c2df799cff1",
+   "duration_ms": 5226,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Fracht | 180,00 EUR pauschal",
+     "row": 2,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "free_house",
+     "quote": "Fracht | 180,00 EUR pauschal",
+     "row": 2,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": "180.00",
+     "quote": "Fracht | 180,00 EUR pauschal",
+     "row": 2,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "3",
+     "quote": "Skonto | 3 % bei Zahlung innerhalb von 10 Tagen",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": "10",
+     "quote": "Skonto | 3 % bei Zahlung innerhalb von 10 Tagen",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "30",
+     "quote": "Zahlungsziel | 30 Tage netto",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "12",
+     "quote": "Lieferzeit | 12 Tage",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001 | ja",
+     "row": 7,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "0.60",
+     "quote": "0,60",
+     "row": 9,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 9,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 2,
+     "tier_no": null,
+     "value": "1.08",
+     "quote": "1,08",
+     "row": 10,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 2,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 10,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "8.20",
+     "quote": "8,20",
+     "row": 11,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 11,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "12.00",
+     "quote": "12,00",
+     "row": 12,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1000",
+     "quote": "1.000",
+     "row": 12,
+     "cell": 3
+    }
+   ]
+  },
+  {
+   "file": "wellpapp.csv",
+   "sha256": "71e3f752e4bb4a662c1ddbb28448785d4267829902122febce03b30e1145c96d",
+   "duration_ms": 4483,
+   "proposals": [
+    {
+     "key": "currency",
+     "position": null,
+     "tier_no": null,
+     "value": "EUR",
+     "quote": "Faltkarton FK-40 | 0,54 | EUR | 1",
+     "row": 8,
+     "cell": null
+    },
+    {
+     "key": "freight_term",
+     "position": null,
+     "tier_no": null,
+     "value": "free_house",
+     "quote": "Lieferbedingung | frei Haus",
+     "row": 2,
+     "cell": null
+    },
+    {
+     "key": "freight_amount",
+     "position": null,
+     "tier_no": null,
+     "value": null,
+     "quote": "Lieferbedingung | frei Haus",
+     "row": 2,
+     "cell": null
+    },
+    {
+     "key": "skonto_percent",
+     "position": null,
+     "tier_no": null,
+     "value": "0",
+     "quote": "Skonto | keiner",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "skonto_days",
+     "position": null,
+     "tier_no": null,
+     "value": null,
+     "quote": "Skonto | keiner",
+     "row": 3,
+     "cell": null
+    },
+    {
+     "key": "payment_days",
+     "position": null,
+     "tier_no": null,
+     "value": "21",
+     "quote": "Zahlungsziel | 21 Tage netto",
+     "row": 4,
+     "cell": null
+    },
+    {
+     "key": "lead_time_days",
+     "position": null,
+     "tier_no": null,
+     "value": "25",
+     "quote": "Lieferzeit | 25 Tage",
+     "row": 5,
+     "cell": null
+    },
+    {
+     "key": "iso9001",
+     "position": null,
+     "tier_no": null,
+     "value": "true",
+     "quote": "ISO 9001 | ja",
+     "row": 6,
+     "cell": null
+    },
+    {
+     "key": "price",
+     "position": 1,
+     "tier_no": null,
+     "value": "0.54",
+     "quote": "0,54",
+     "row": 8,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 1,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 8,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 3,
+     "tier_no": null,
+     "value": "7.80",
+     "quote": "7,80",
+     "row": 9,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 3,
+     "tier_no": null,
+     "value": "1",
+     "quote": "1",
+     "row": 9,
+     "cell": 3
+    },
+    {
+     "key": "price",
+     "position": 4,
+     "tier_no": null,
+     "value": "12.90",
+     "quote": "12,90",
+     "row": 10,
+     "cell": 1
+    },
+    {
+     "key": "price_unit",
+     "position": 4,
+     "tier_no": null,
+     "value": "1000",
+     "quote": "1.000",
+     "row": 10,
+     "cell": 3
+    }
+   ]
+  }
+ ]
+}

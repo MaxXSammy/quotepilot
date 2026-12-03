@@ -1,0 +1,448 @@
+{
+  "set": "dev",
+  "reader": "ollama",
+  "measured_on": "2026-12-03",
+  "commit": "af01d36",
+  "hardware": "12th Gen Intel(R) Core(TM) i7-12700, 32 GB RAM, NVIDIA GeForce RTX 3060 Ti, 8192 MiB",
+  "model": "qwen2.5:7b",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "ollama_version": "0.40.5",
+  "model_on_gpu_percent": 100,
+  "documents_measured": 10,
+  "failed_documents": 0,
+  "summary": {
+    "fields": 159,
+    "correct": 152,
+    "correct_verified": 148,
+    "accepted_but_wrong": 2,
+    "accepted": 150,
+    "traps": 3
+  },
+  "counts": {
+    "correct_verified": 148,
+    "wrong_verified": 0,
+    "correct_flagged": 4,
+    "wrong_flagged": 1,
+    "missed": 6,
+    "extra_verified": 1,
+    "extra_flagged": 5,
+    "trap_flagged": 0,
+    "trap_silent": 2,
+    "trap_verified": 1
+  },
+  "duration_ms": {
+    "median": 6356,
+    "max": 7604,
+    "total": 63671
+  },
+  "documents": [
+    {
+      "file": "nordwerk.xlsx",
+      "duration_ms": 7604,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 16,
+        "wrong_verified": 0,
+        "correct_flagged": 3,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 1,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "tier_price",
+            1,
+            1
+          ],
+          "outcome": "correct_flagged",
+          "wanted": "5.00",
+          "found": "5.00"
+        },
+        {
+          "field": [
+            "tier_min_qty",
+            1,
+            2
+          ],
+          "outcome": "correct_flagged",
+          "wanted": "1000",
+          "found": "1000"
+        },
+        {
+          "field": [
+            "tier_price",
+            1,
+            2
+          ],
+          "outcome": "correct_flagged",
+          "wanted": "4.60",
+          "found": "4.60"
+        },
+        {
+          "field": [
+            "moq",
+            1,
+            null
+          ],
+          "outcome": "extra_verified",
+          "wanted": null,
+          "found": "1000"
+        }
+      ]
+    },
+    {
+      "file": "alpentec.pdf",
+      "duration_ms": 6907,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 18,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "veltrin.csv",
+      "duration_ms": 5867,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 15,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 1,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "currency",
+            null,
+            null
+          ],
+          "outcome": "missed",
+          "wanted": "EUR",
+          "found": null
+        }
+      ]
+    },
+    {
+      "file": "kastor.pdf",
+      "duration_ms": 5823,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 13,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 1,
+        "extra_verified": 0,
+        "extra_flagged": 1,
+        "trap_flagged": 0,
+        "trap_silent": 1,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "currency",
+            null,
+            null
+          ],
+          "outcome": "missed",
+          "wanted": "EUR",
+          "found": null
+        },
+        {
+          "field": [
+            "freight_amount",
+            null,
+            null
+          ],
+          "outcome": "trap_silent",
+          "wanted": null,
+          "found": null
+        },
+        {
+          "field": [
+            "freight_term",
+            null,
+            null
+          ],
+          "outcome": "extra_flagged",
+          "wanted": null,
+          "found": "amount"
+        }
+      ]
+    },
+    {
+      "file": "brightforge.pdf",
+      "duration_ms": 6476,
+      "failure": null,
+      "expected_suspicious": true,
+      "flagged_suspicious": true,
+      "counts": {
+        "correct_verified": 15,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 1,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "skonto_days",
+            null,
+            null
+          ],
+          "outcome": "extra_flagged",
+          "wanted": null,
+          "found": null
+        }
+      ]
+    },
+    {
+      "file": "cartonix.xlsx",
+      "duration_ms": 7400,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 19,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "papyra.pdf",
+      "duration_ms": 6182,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 13,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 1,
+        "missed": 2,
+        "extra_verified": 0,
+        "extra_flagged": 2,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "currency",
+            null,
+            null
+          ],
+          "outcome": "missed",
+          "wanted": "EUR",
+          "found": null
+        },
+        {
+          "field": [
+            "lead_time_days",
+            null,
+            null
+          ],
+          "outcome": "wrong_flagged",
+          "wanted": "10",
+          "found": "70"
+        },
+        {
+          "field": [
+            "moq",
+            3,
+            null
+          ],
+          "outcome": "missed",
+          "wanted": "500",
+          "found": null
+        },
+        {
+          "field": [
+            "skonto_days",
+            null,
+            null
+          ],
+          "outcome": "extra_flagged",
+          "wanted": null,
+          "found": null
+        },
+        {
+          "field": [
+            "moq",
+            4,
+            null
+          ],
+          "outcome": "extra_flagged",
+          "wanted": null,
+          "found": "500"
+        }
+      ]
+    },
+    {
+      "file": "boxwell.pdf",
+      "duration_ms": 6530,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 15,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 1,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "skonto_days",
+            null,
+            null
+          ],
+          "outcome": "extra_flagged",
+          "wanted": null,
+          "found": null
+        }
+      ]
+    },
+    {
+      "file": "seiler.csv",
+      "duration_ms": 6237,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 13,
+        "wrong_verified": 0,
+        "correct_flagged": 1,
+        "wrong_flagged": 0,
+        "missed": 1,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 1
+      },
+      "not_clean": [
+        {
+          "field": [
+            "currency",
+            null,
+            null
+          ],
+          "outcome": "missed",
+          "wanted": "EUR",
+          "found": null
+        },
+        {
+          "field": [
+            "iso9001",
+            null,
+            null
+          ],
+          "outcome": "correct_flagged",
+          "wanted": "true",
+          "found": "true"
+        },
+        {
+          "field": [
+            "lead_time_days",
+            null,
+            null
+          ],
+          "outcome": "trap_verified",
+          "wanted": null,
+          "found": "12"
+        }
+      ]
+    },
+    {
+      "file": "wellpapp.csv",
+      "duration_ms": 4645,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 11,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 1,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 1,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "currency",
+            null,
+            null
+          ],
+          "outcome": "missed",
+          "wanted": "EUR",
+          "found": null
+        },
+        {
+          "field": [
+            "price",
+            2,
+            null
+          ],
+          "outcome": "trap_silent",
+          "wanted": null,
+          "found": null
+        }
+      ]
+    }
+  ]
+}

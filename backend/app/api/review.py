@@ -8,15 +8,18 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.concurrency import run_in_threadpool
 
-from app.api.deps import get_db, get_settings, require_roles
+from app.api.deps import get_db, get_reader, get_recording, get_settings, require_roles
 from app.api.errors import CONFLICT, LOCKED, NOT_FOUND
 from app.api.review_schemas import Correction, QualityRating, QuoteAdded, ReviewOut
 from app.config import Settings
 from app.domain.roles import Role
+from app.extraction.ollama import ExtractionFailed
 from app.extraction.parsers import MAX_BYTES, DocumentError
+from app.extraction.readers import Reader
 from app.repositories import users
 from app.repositories.models import Quote, Tender, User
 from app.services import corrections, documents, sample_data, tenders
+from app.services.stored_runs import Recording
 
 readers = Depends(require_roles(Role.BUYER, Role.APPROVER))
 buyer = require_roles(Role.BUYER)
@@ -42,6 +45,9 @@ def _store(db: Session, user: User, tender: Tender, add: Callable[[], Quote | No
     except DocumentError as error:
         db.rollback()
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from None
+    except ExtractionFailed as error:
+        db.rollback()
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from None
     except tenders.Locked:
         raise HTTPException(status.HTTP_409_CONFLICT, LOCKED) from None
     except documents.DuplicateQuote:
@@ -61,6 +67,7 @@ def load_sample_quote(
     user: User = Depends(buyer),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    reader: Reader = Depends(get_reader),
 ) -> QuoteAdded:
     tender = _tender(db, tender_id)
     return _store(
@@ -68,7 +75,7 @@ def load_sample_quote(
         user,
         tender,
         lambda: sample_data.load_next_quote(
-            db, tender, settings.sample_data_dir, isolate=settings.isolate_parser
+            db, tender, settings.sample_data_dir, isolate=settings.isolate_parser, reader=reader
         ),
     )
 
@@ -102,6 +109,7 @@ async def upload_quote(
     user: User = Depends(buyer),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    reader: Reader = Depends(get_reader),
 ) -> QuoteAdded:
     if settings.demo_mode:
         raise HTTPException(
@@ -122,24 +130,30 @@ async def upload_quote(
                 filename=filename,
                 content=content,
                 isolate=settings.isolate_parser,
+                reader=reader,
             ),
         )
 
     return await run_in_threadpool(work)
 
 
-def _review(db: Session, tender_id: int, quote_id: int) -> ReviewOut:
+def _review(db: Session, tender_id: int, quote_id: int, recording: Recording | None) -> ReviewOut:
     try:
         tender, quote = corrections.find_quote(db, tender_id, quote_id)
     except tenders.NotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from None
     names = {user.id: user.display_name for user in users.list_all(db)}
-    return ReviewOut.build(tenders.compare(tender), quote, names)
+    return ReviewOut.build(tenders.compare(tender), quote, names, recording)
 
 
 @router.get("/quotes/{quote_id}", response_model=ReviewOut, dependencies=[readers])
-def get_review(tender_id: int, quote_id: int, db: Session = Depends(get_db)) -> ReviewOut:
-    return _review(db, tender_id, quote_id)
+def get_review(
+    tender_id: int,
+    quote_id: int,
+    db: Session = Depends(get_db),
+    recording: Recording | None = Depends(get_recording),
+) -> ReviewOut:
+    return _review(db, tender_id, quote_id, recording)
 
 
 def _change(change: Callable[[], None]) -> None:
@@ -162,11 +176,12 @@ def correct_value(
     body: Correction,
     user: User = Depends(buyer),
     db: Session = Depends(get_db),
+    recording: Recording | None = Depends(get_recording),
 ) -> ReviewOut:
     _change(
         lambda: corrections.correct(db, tender_id, quote_id, user_id=user.id, **body.model_dump())
     )
-    return _review(db, tender_id, quote_id)
+    return _review(db, tender_id, quote_id, recording)
 
 
 @router.put("/quotes/{quote_id}/quality", response_model=ReviewOut)
@@ -176,10 +191,11 @@ def rate_quality(
     body: QualityRating,
     user: User = Depends(buyer),
     db: Session = Depends(get_db),
+    recording: Recording | None = Depends(get_recording),
 ) -> ReviewOut:
     _change(
         lambda: corrections.rate_quality(
             db, tender_id, quote_id, user_id=user.id, **body.model_dump()
         )
     )
-    return _review(db, tender_id, quote_id)
+    return _review(db, tender_id, quote_id, recording)

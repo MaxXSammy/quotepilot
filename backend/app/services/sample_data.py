@@ -11,6 +11,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
+from app.extraction import readers
 from app.repositories import tenders
 from app.repositories.models import FxRate, Position, Quote, Tender
 from app.services import documents
@@ -85,7 +86,13 @@ def _files(directory: Path) -> list[_File]:
 
 
 def _add(
-    db: Session, tender: Tender, data: _File, entry: _Quote, directory: Path, isolate: bool
+    db: Session,
+    tender: Tender,
+    data: _File,
+    entry: _Quote,
+    directory: Path,
+    isolate: bool,
+    reader: readers.Reader = readers.rules,
 ) -> Quote:
     path = directory / "documents" / data.key / entry.document.file
     return documents.add_quote(
@@ -95,6 +102,7 @@ def _add(
         filename=path.name,
         content=path.read_bytes(),
         isolate=isolate,
+        reader=reader,
         quality_rating=entry.quality_rating,
         received_on=entry.received_on,
         fictitious=True,
@@ -151,10 +159,17 @@ def remaining(tender: Tender, directory: Path) -> int:
     return len(_waiting(tender, directory)) if tender.sample_key else 0
 
 
-def load_next_quote(db: Session, tender: Tender, directory: Path, *, isolate: bool) -> Quote | None:
+def load_next_quote(
+    db: Session,
+    tender: Tender,
+    directory: Path,
+    *,
+    isolate: bool,
+    reader: readers.Reader = readers.rules,
+) -> Quote | None:
     """Add the next prepared document of a sample tender, if one is left. The caller commits."""
     waiting = _waiting(tender, directory)
     if not waiting:
         return None
     data, entry = waiting[0]
-    return _add(db, tender, data, entry, directory, isolate)
+    return _add(db, tender, data, entry, directory, isolate, reader)

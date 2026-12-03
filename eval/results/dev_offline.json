@@ -1,0 +1,247 @@
+{
+  "set": "dev",
+  "reader": "offline",
+  "measured_on": "2026-12-03",
+  "commit": "af01d36",
+  "hardware": "12th Gen Intel(R) Core(TM) i7-12700, 32 GB RAM, NVIDIA GeForce RTX 3060 Ti, 8192 MiB",
+  "documents_measured": 10,
+  "failed_documents": 0,
+  "summary": {
+    "fields": 159,
+    "correct": 159,
+    "correct_verified": 159,
+    "accepted_but_wrong": 0,
+    "accepted": 159,
+    "traps": 3
+  },
+  "counts": {
+    "correct_verified": 159,
+    "wrong_verified": 0,
+    "correct_flagged": 0,
+    "wrong_flagged": 0,
+    "missed": 0,
+    "extra_verified": 0,
+    "extra_flagged": 0,
+    "trap_flagged": 2,
+    "trap_silent": 1,
+    "trap_verified": 0
+  },
+  "duration_ms": {
+    "median": 1,
+    "max": 3,
+    "total": 13
+  },
+  "documents": [
+    {
+      "file": "nordwerk.xlsx",
+      "duration_ms": 3,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 19,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "alpentec.pdf",
+      "duration_ms": 2,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 18,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "veltrin.csv",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 16,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "kastor.pdf",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 14,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 1,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "brightforge.pdf",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": true,
+      "flagged_suspicious": true,
+      "counts": {
+        "correct_verified": 15,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "cartonix.xlsx",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 19,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "papyra.pdf",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 16,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "boxwell.pdf",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 15,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "seiler.csv",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 15,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 1,
+        "trap_silent": 0,
+        "trap_verified": 0
+      },
+      "not_clean": []
+    },
+    {
+      "file": "wellpapp.csv",
+      "duration_ms": 1,
+      "failure": null,
+      "expected_suspicious": false,
+      "flagged_suspicious": false,
+      "counts": {
+        "correct_verified": 12,
+        "wrong_verified": 0,
+        "correct_flagged": 0,
+        "wrong_flagged": 0,
+        "missed": 0,
+        "extra_verified": 0,
+        "extra_flagged": 0,
+        "trap_flagged": 0,
+        "trap_silent": 1,
+        "trap_verified": 0
+      },
+      "not_clean": [
+        {
+          "field": [
+            "price",
+            2,
+            null
+          ],
+          "outcome": "trap_silent",
+          "wanted": null,
+          "found": null
+        }
+      ]
+    }
+  ]
+}

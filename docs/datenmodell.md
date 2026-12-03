@@ -34,7 +34,7 @@ erDiagram
 | `supplier` | name, fictitious (immer wahr in Beispieldaten) |
 | `quote` | tender_id, supplier_id, quality_rating (1 bis 5, manuell), received_on |
 | `document` | quote_id, filename, kind (`pdf`, `xlsx`, `csv`), sha256, size, flags (verdächtiger Inhalt) |
-| `extraction_run` | document_id, mode (`offline`, `ollama`, `stored_ollama`), model, hardware, duration_ms, raw_result |
+| `extraction_run` | document_id, mode (`offline`, `ollama`), model, hardware (derzeit nur in den Evaluationsdateien gefüllt), duration_ms, raw_result |
 | `field_value` | siehe unten |
 | `contributor` | tender_id, user_id (wer Werte, Gewichte, K.-o. oder Entscheidung bearbeitet hat) |
 | `decision` | tender_id, quote_id, justification, risks, assumptions, status, snapshot (JSON), version |

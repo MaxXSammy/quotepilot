@@ -13,6 +13,8 @@ from app.repositories.models import FieldValue, Position
 
 UNVERIFIED = "needs_review"
 MAX_DECIMALS = 4
+# Far above any real price or freight. Larger numbers would overflow the cent rounding.
+MAX_AMOUNT = Decimal(1_000_000_000)
 
 
 def money(text: str) -> Decimal:
@@ -20,7 +22,9 @@ def money(text: str) -> Decimal:
         value = Decimal(text)
     except InvalidOperation as error:
         raise ValueError("not a number") from error
-    if not value.is_finite() or value < 0 or -int(value.as_tuple().exponent) > MAX_DECIMALS:
+    if not value.is_finite() or not 0 <= value <= MAX_AMOUNT:
+        raise ValueError("not a valid amount")
+    if -int(value.as_tuple().exponent) > MAX_DECIMALS:
         raise ValueError("not a valid amount")
     return value
 

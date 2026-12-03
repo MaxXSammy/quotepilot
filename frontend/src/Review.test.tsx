@@ -87,6 +87,23 @@ const review: Review = {
         page: 1,
         cells: [{ text, ref: null, column: 1, numeric: false, hidden: false }],
       })),
+      reading: { mode: "offline", model: null, duration_ms: 3 },
+      stored_run: {
+        model: "testmodell:7b",
+        recorded_on: "2026-12-03",
+        hardware: "Testrechner",
+        duration_ms: 4200,
+        values: [
+          {
+            key: "freight_amount",
+            label: "Fracht",
+            value: "95.50",
+            status: "needs_review",
+            note: "Nicht im Dokument gefunden",
+            same: false,
+          },
+        ],
+      },
     },
   ],
   fields: [freight],
@@ -103,6 +120,18 @@ const routes = (roles: Role[], extra: Record<string, Reply> = {}): Record<string
 });
 
 describe("review", () => {
+  it("marks a recorded model run as stored and keeps it apart from the values", async () => {
+    stubApi(routes(["buyer"]));
+    renderApp("/pruefen");
+
+    const summary = await screen.findByText("Gespeicherter Ollama-Lauf (testmodell:7b, nicht live)");
+    expect(screen.getByText("Gelesen mit Regeln, ohne KI")).toBeInTheDocument();
+    const run = within(summary.closest("details")!);
+    expect(run.getByText(/Aufgezeichnet am 03\.12\.2026 auf Testrechner, Dauer 4,2 s/)).toBeInTheDocument();
+    expect(run.getByText("95,50")).toBeInTheDocument();
+    expect(run.getByText("weicht ab")).toBeInTheDocument();
+  });
+
   it("shows the open value next to its place in the document and warns", async () => {
     stubApi(routes(["approver"]));
     renderApp("/pruefen");
