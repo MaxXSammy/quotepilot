@@ -1,5 +1,6 @@
 """German wording for results of the calculation, shared by the API and the export."""
 
+import re
 from collections.abc import Iterable, Mapping
 
 from app.domain.scoring import Exclusion, Knockout, Status
@@ -129,6 +130,8 @@ LOG_FIELDS = {
     "ranking": "Rangfolge",
 }
 
+_NUMBERS = {"value", "total_eur", "score"}
+
 _VALUE_STATUS = {
     "verified": "belegt",
     "needs_review": "Prüfung nötig",
@@ -145,6 +148,9 @@ def log_value(key: str, value: object) -> str:
     if isinstance(value, list):
         return "; ".join(str(item) for item in value)
     text = str(value)
+    # Stored numbers use a point; people here read a comma.
+    if re.fullmatch(r"-?[0-9]+[.][0-9]+", text) and key in _NUMBERS:
+        return text.replace(".", ",")
     if key == "status":
         return {**_VALUE_STATUS, **{s.value: label for s, label in STATE.items()}}.get(text, text)
     return text

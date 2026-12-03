@@ -16,6 +16,7 @@ from app.repositories import audit
 from app.repositories import tenders as repository
 from app.repositories.models import AuditEntry, Decision, Tender, User
 from app.services import snapshots, tenders
+from app.services.formats import amount
 from app.services.snapshots import Snapshot
 
 MIN_JUSTIFICATION = 10
@@ -163,7 +164,7 @@ def _submitted(snapshot: Snapshot) -> dict[str, Any]:
         "total_eur": str(chosen.totals.total_eur),
         "score": str(chosen.score),
         "ranking": [
-            f"{r.rank}. {r.supplier}: {r.score} Punkte, {r.totals.total_eur} EUR"
+            f"{r.rank}. {r.supplier}: {amount(r.score)} Punkte, {amount(r.totals.total_eur)} EUR"
             for r in snapshot.results
             if r.rank is not None and r.totals is not None
         ],

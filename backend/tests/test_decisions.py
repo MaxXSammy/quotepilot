@@ -348,7 +348,7 @@ def test_the_log_shows_who_changed_what_from_which_value(demo: TestClient) -> No
     assert entries[0]["changes"] == [{"field": "Skonto abziehen", "before": "ja", "after": "nein"}]
     assert entries[1]["subject"] == f"{KASTOR}, Fracht"
     assert entries[1]["user"] == "Erika Einkauf"
-    assert {"field": "Wert", "before": "–", "after": "420.00"} in entries[1]["changes"]
+    assert {"field": "Wert", "before": "–", "after": "420,00"} in entries[1]["changes"]
     assert {"field": "Status", "before": "Prüfung nötig", "after": "korrigiert"} in entries[1][
         "changes"
     ]

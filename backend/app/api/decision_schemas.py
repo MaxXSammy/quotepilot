@@ -160,7 +160,7 @@ class AuditOut(BaseModel):
             old = texts.log_value(key, before.get(key))
             new = texts.log_value(key, after.get(key))
             # Repeating what stayed the same only hides what changed.
-            if key in before and key in after and old == new:
+            if old == new:
                 continue
             changes.append(Change(field=texts.LOG_FIELDS.get(key, key), before=old, after=new))
         return cls(

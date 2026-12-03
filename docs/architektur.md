@@ -1,6 +1,6 @@
 # QuotePilot: Architektur
 
-Stand: 03.12.2026, Etappe 3.
+Stand: 03.12.2026, Etappe 4.
 
 ## 1. Überblick
 
@@ -102,6 +102,8 @@ flowchart LR
 | Export | Textzellen mit `= + - @`, Tab oder Zeilenumbruch am Anfang werden entschärft |
 | Login | Rate-Limit je Konto und IP (im Arbeitsspeicher, reicht für eine Instanz) |
 | Demo | `DEMO_MODE`: Ein-Klick-Logins, Upload-Route abgeschaltet, regelmäßiger Reset |
+
+**Rechenstand:** Vergleich, eingefrorener Stand und Exporte benutzen dieselben Modelle (`services/results.py`, `services/snapshots.py`) und können so nicht auseinanderlaufen.
 
 **Grenze Audit-Log:** Wer Zugriff auf die Datenbankdatei hat, kann die Trigger entfernen. Manipulationssicher wäre erst ein getrennter, nur beschreibbarer Speicher.
 
