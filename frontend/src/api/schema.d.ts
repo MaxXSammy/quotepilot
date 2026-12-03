@@ -123,6 +123,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Tenders */
+        get: operations["list_tenders_api_tenders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tender */
+        get: operations["get_tender_api_tenders__tender_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Settings */
+        put: operations["update_settings_api_tenders__tender_id__settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Comparison */
+        get: operations["get_comparison_api_tenders__tender_id__comparison_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/export.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Comparison */
+        get: operations["export_comparison_api_tenders__tender_id__export_xlsx_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -137,9 +222,35 @@ export interface components {
              */
             extraction_mode: "offline" | "ollama";
         };
+        /** ComparisonOut */
+        ComparisonOut: {
+            /** Tender Id */
+            tender_id: number;
+            /** Title */
+            title: string;
+            /** Sample */
+            sample: boolean;
+            /** Skonto Enabled */
+            skonto_enabled: boolean;
+            weights: components["schemas"]["Weights"];
+            /** Results */
+            results: components["schemas"]["ResultOut"][];
+        };
         /** DemoLoginRequest */
         DemoLoginRequest: {
             persona: components["schemas"]["Persona"];
+        };
+        /** FxRateOut */
+        FxRateOut: {
+            /** Currency */
+            currency: string;
+            /** Rate */
+            rate: string;
+            /**
+             * Rate Date
+             * Format: date
+             */
+            rate_date: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -154,6 +265,47 @@ export interface components {
              */
             status: "ok";
         };
+        /** HintOut */
+        HintOut: {
+            /** Min Qty */
+            min_qty: number;
+            /** Amount */
+            amount: string;
+            /** Saving */
+            saving: string;
+        };
+        /** Knockout */
+        Knockout: {
+            /** Max Lead Days */
+            max_lead_days: number | null;
+            /** Min Quality */
+            min_quality: number | null;
+            /** Require Iso9001 */
+            require_iso9001: boolean;
+        };
+        /** LineOut */
+        LineOut: {
+            /** Position */
+            position: number;
+            /** Article */
+            article: string;
+            /** Unit */
+            unit: string;
+            /** Needed */
+            needed: number;
+            /** Ordered */
+            ordered: number;
+            /** Excess */
+            excess: number;
+            /** Unit Price */
+            unit_price: string;
+            /** Price Unit */
+            price_unit: number;
+            /** Amount */
+            amount: string;
+            /** Hints */
+            hints: components["schemas"]["HintOut"][];
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -166,6 +318,45 @@ export interface components {
          * @enum {string}
          */
         Persona: "buyer" | "approver" | "admin" | "lead";
+        /** PositionOut */
+        PositionOut: {
+            /** Number */
+            number: number;
+            /** Article */
+            article: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+        };
+        /** ResultOut */
+        ResultOut: {
+            /** Quote Id */
+            quote_id: number;
+            /** Supplier */
+            supplier: string;
+            status: components["schemas"]["Status"];
+            /** Rank */
+            rank: number | null;
+            /** Score */
+            score: string | null;
+            subscores: components["schemas"]["SubscoresOut"] | null;
+            /** Above Cheapest Eur */
+            above_cheapest_eur: string | null;
+            /** Reasons */
+            reasons: string[];
+            /** Currency */
+            currency: string | null;
+            /** Lead Time Days */
+            lead_time_days: number | null;
+            /** Payment Days */
+            payment_days: number | null;
+            /** Quality Rating */
+            quality_rating: number | null;
+            totals: components["schemas"]["TotalsOut"] | null;
+            /** Lines */
+            lines: components["schemas"]["LineOut"][];
+        };
         /**
          * Role
          * @enum {string}
@@ -176,6 +367,99 @@ export interface components {
             user: components["schemas"]["UserOut"];
             /** Csrf Token */
             csrf_token: string;
+        };
+        /** SettingsUpdate */
+        SettingsUpdate: {
+            /** Version */
+            version: number;
+            /** Skonto Enabled */
+            skonto_enabled: boolean;
+            weights: components["schemas"]["Weights"];
+            knockout: components["schemas"]["Knockout"];
+        };
+        /**
+         * Status
+         * @enum {string}
+         */
+        Status: "ranked" | "needs_review" | "excluded";
+        /** SubscoresOut */
+        SubscoresOut: {
+            /** Price */
+            price: string;
+            /** Lead Time */
+            lead_time: string | null;
+            /** Payment */
+            payment: string | null;
+            /** Quality */
+            quality: string | null;
+        };
+        /** SupplierQuoteOut */
+        SupplierQuoteOut: {
+            /** Id */
+            id: number;
+            /** Supplier */
+            supplier: string;
+            /** Received On */
+            received_on: string | null;
+        };
+        /** TenderOut */
+        TenderOut: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Sample */
+            sample: boolean;
+            /** Version */
+            version: number;
+            /** Skonto Enabled */
+            skonto_enabled: boolean;
+            weights: components["schemas"]["Weights"];
+            knockout: components["schemas"]["Knockout"];
+            /** Positions */
+            positions: components["schemas"]["PositionOut"][];
+            /** Fx Rates */
+            fx_rates: components["schemas"]["FxRateOut"][];
+            /** Quotes */
+            quotes: components["schemas"]["SupplierQuoteOut"][];
+        };
+        /** TenderSummary */
+        TenderSummary: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+            /** Sample */
+            sample: boolean;
+            /** Position Count */
+            position_count: number;
+            /** Quote Count */
+            quote_count: number;
+            /** Ranked Count */
+            ranked_count: number;
+            /** Open Checks */
+            open_checks: number;
+        };
+        /** TotalsOut */
+        TotalsOut: {
+            /** Goods Value */
+            goods_value: string;
+            /** Skonto Percent */
+            skonto_percent: string;
+            /** Skonto Amount */
+            skonto_amount: string;
+            /** Freight */
+            freight: string;
+            /** Rate */
+            rate: string;
+            /** Total */
+            total: string;
+            /** Total Eur */
+            total_eur: string;
+            /** Total Eur With Skonto */
+            total_eur_with_skonto: string;
+            /** Total Eur Without Skonto */
+            total_eur_without_skonto: string;
         };
         /** UserOut */
         UserOut: {
@@ -202,6 +486,17 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** Weights */
+        Weights: {
+            /** Price */
+            price: number;
+            /** Lead Time */
+            lead_time: number;
+            /** Payment */
+            payment: number;
+            /** Quality */
+            quality: number;
         };
     };
     responses: never;
@@ -372,6 +667,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"][];
+                };
+            };
+        };
+    };
+    list_tenders_api_tenders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderSummary"][];
+                };
+            };
+        };
+    };
+    get_tender_api_tenders__tender_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_settings_api_tenders__tender_id__settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_comparison_api_tenders__tender_id__comparison_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComparisonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_comparison_api_tenders__tender_id__export_xlsx_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

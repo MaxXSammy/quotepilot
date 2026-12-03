@@ -1,0 +1,122 @@
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+from sqlalchemy.orm.exc import StaleDataError
+
+from app.domain import scoring, tco
+from app.repositories import tenders
+from app.repositories.models import Quote, Tender
+from app.services import quote_values
+
+
+class NotFound(Exception):
+    pass
+
+
+class VersionConflict(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class QuoteResult:
+    quote: Quote
+    values: quote_values.QuoteInput
+    cost: tco.QuoteCost
+    outcome: scoring.Outcome
+
+
+@dataclass(frozen=True)
+class Comparison:
+    tender: Tender
+    weights: scoring.Weights
+    knockout: scoring.Knockout
+    # Ranked quotes first, then those to be checked, then the excluded ones.
+    results: tuple[QuoteResult, ...]
+
+    @property
+    def open_checks(self) -> int:
+        return sum(len(result.outcome.issues) for result in self.results)
+
+
+def get(db: Session, tender_id: int) -> Tender:
+    tender = tenders.get(db, tender_id)
+    if tender is None:
+        raise NotFound
+    return tender
+
+
+def weights_of(tender: Tender) -> scoring.Weights:
+    return scoring.Weights(
+        price=tender.weight_price,
+        lead_time=tender.weight_lead_time,
+        payment=tender.weight_payment,
+        quality=tender.weight_quality,
+    )
+
+
+def knockout_of(tender: Tender) -> scoring.Knockout:
+    return scoring.Knockout(
+        max_lead_days=tender.ko_max_lead_days,
+        min_quality=tender.ko_min_quality,
+        require_iso9001=tender.ko_require_iso9001,
+    )
+
+
+def compare(tender: Tender) -> Comparison:
+    """Always computed from the stored values; nothing here is saved."""
+    positions = tuple(tco.Position(p.number, p.quantity) for p in tender.positions)
+    rates = {rate.currency: rate.rate for rate in tender.fx_rates}
+    prepared: dict[int, tuple[Quote, quote_values.QuoteInput, tco.QuoteCost]] = {}
+    candidates = []
+    for quote in tender.quotes:
+        values = quote_values.build(quote.values, tender.positions)
+        cost = tco.calculate(
+            positions, values.quote, rates=rates, skonto_enabled=tender.skonto_enabled
+        )
+        prepared[quote.id] = (quote, values, cost)
+        candidates.append(
+            scoring.Candidate(
+                key=quote.id,
+                total_eur=cost.totals.total_eur if cost.totals else None,
+                lead_time_days=values.lead_time_days,
+                payment_days=values.payment_days,
+                quality=quote.quality_rating,
+                iso9001=values.iso9001,
+                issues=cost.issues,
+                unverified=values.unverified,
+            )
+        )
+    weights, knockout = weights_of(tender), knockout_of(tender)
+    results = tuple(
+        QuoteResult(*prepared[outcome.key], outcome)
+        for outcome in scoring.rank(candidates, weights, knockout)
+    )
+    return Comparison(tender, weights, knockout, results)
+
+
+def update_settings(
+    db: Session,
+    tender_id: int,
+    *,
+    version: int,
+    skonto_enabled: bool,
+    weights: scoring.Weights,
+    knockout: scoring.Knockout,
+) -> Tender:
+    tender = get(db, tender_id)
+    if tender.version != version:
+        raise VersionConflict
+    tender.skonto_enabled = skonto_enabled
+    tender.weight_price = weights.price
+    tender.weight_lead_time = weights.lead_time
+    tender.weight_payment = weights.payment
+    tender.weight_quality = weights.quality
+    tender.ko_max_lead_days = knockout.max_lead_days
+    tender.ko_min_quality = knockout.min_quality
+    tender.ko_require_iso9001 = knockout.require_iso9001
+    try:
+        db.commit()
+    except StaleDataError as error:
+        db.rollback()
+        raise VersionConflict from error
+    return tender

@@ -179,7 +179,9 @@ def _line(position: Position, offer: Offer | None) -> Line | Issue:
         alternative = round_money(tier.min_qty * tier.price / price_unit)
         if alternative < amount:
             hints.append(TierHint(tier.min_qty, tier.price, alternative, amount - alternative))
-    return Line(position.number, position.quantity, ordered, price, price_unit, amount, tuple(hints))
+    return Line(
+        position.number, position.quantity, ordered, price, price_unit, amount, tuple(hints)
+    )
 
 
 def _rate(currency: str | None, rates: Mapping[str, Decimal]) -> Decimal | Issue:

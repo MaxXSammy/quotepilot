@@ -134,7 +134,9 @@ def _score(
         return []
     cheapest = min(c.total_eur for c in eligible if c.total_eur is not None)
     leads = [max(c.lead_time_days, 1) for c in eligible if c.lead_time_days is not None]
-    longest_payment = max((c.payment_days for c in eligible if c.payment_days is not None), default=0)
+    longest_payment = max(
+        (c.payment_days for c in eligible if c.payment_days is not None), default=0
+    )
 
     scored = []
     for candidate in eligible:

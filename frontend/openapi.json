@@ -188,6 +188,205 @@
           }
         }
       }
+    },
+    "/api/tenders": {
+      "get": {
+        "tags": [
+          "tenders"
+        ],
+        "summary": "List Tenders",
+        "operationId": "list_tenders_api_tenders_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TenderSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Tenders Api Tenders Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}": {
+      "get": {
+        "tags": [
+          "tenders"
+        ],
+        "summary": "Get Tender",
+        "operationId": "get_tender_api_tenders__tender_id__get",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/settings": {
+      "put": {
+        "tags": [
+          "tenders"
+        ],
+        "summary": "Update Settings",
+        "operationId": "update_settings_api_tenders__tender_id__settings_put",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/comparison": {
+      "get": {
+        "tags": [
+          "tenders"
+        ],
+        "summary": "Get Comparison",
+        "operationId": "get_comparison_api_tenders__tender_id__comparison_get",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/export.xlsx": {
+      "get": {
+        "tags": [
+          "tenders"
+        ],
+        "summary": "Export Comparison",
+        "operationId": "export_comparison_api_tenders__tender_id__export_xlsx_get",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -214,6 +413,46 @@
         ],
         "title": "AppConfig"
       },
+      "ComparisonOut": {
+        "properties": {
+          "tender_id": {
+            "type": "integer",
+            "title": "Tender Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "sample": {
+            "type": "boolean",
+            "title": "Sample"
+          },
+          "skonto_enabled": {
+            "type": "boolean",
+            "title": "Skonto Enabled"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/Weights"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ResultOut"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tender_id",
+          "title",
+          "sample",
+          "skonto_enabled",
+          "weights",
+          "results"
+        ],
+        "title": "ComparisonOut"
+      },
       "DemoLoginRequest": {
         "properties": {
           "persona": {
@@ -226,6 +465,30 @@
           "persona"
         ],
         "title": "DemoLoginRequest"
+      },
+      "FxRateOut": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "rate_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Rate Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "rate",
+          "rate_date"
+        ],
+        "title": "FxRateOut"
       },
       "HTTPValidationError": {
         "properties": {
@@ -253,6 +516,132 @@
           "status"
         ],
         "title": "Health"
+      },
+      "HintOut": {
+        "properties": {
+          "min_qty": {
+            "type": "integer",
+            "title": "Min Qty"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "saving": {
+            "type": "string",
+            "title": "Saving"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_qty",
+          "amount",
+          "saving"
+        ],
+        "title": "HintOut"
+      },
+      "Knockout": {
+        "properties": {
+          "max_lead_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3650.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Lead Days"
+          },
+          "min_quality": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Quality"
+          },
+          "require_iso9001": {
+            "type": "boolean",
+            "title": "Require Iso9001"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_lead_days",
+          "min_quality",
+          "require_iso9001"
+        ],
+        "title": "Knockout"
+      },
+      "LineOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "needed": {
+            "type": "integer",
+            "title": "Needed"
+          },
+          "ordered": {
+            "type": "integer",
+            "title": "Ordered"
+          },
+          "excess": {
+            "type": "integer",
+            "title": "Excess"
+          },
+          "unit_price": {
+            "type": "string",
+            "title": "Unit Price"
+          },
+          "price_unit": {
+            "type": "integer",
+            "title": "Price Unit"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "hints": {
+            "items": {
+              "$ref": "#/components/schemas/HintOut"
+            },
+            "type": "array",
+            "title": "Hints"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "article",
+          "unit",
+          "needed",
+          "ordered",
+          "excess",
+          "unit_price",
+          "price_unit",
+          "amount",
+          "hints"
+        ],
+        "title": "LineOut"
       },
       "LoginRequest": {
         "properties": {
@@ -287,6 +676,178 @@
         ],
         "title": "Persona"
       },
+      "PositionOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "article",
+          "quantity",
+          "unit"
+        ],
+        "title": "PositionOut"
+      },
+      "ResultOut": {
+        "properties": {
+          "quote_id": {
+            "type": "integer",
+            "title": "Quote Id"
+          },
+          "supplier": {
+            "type": "string",
+            "title": "Supplier"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "subscores": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubscoresOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "above_cheapest_eur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Above Cheapest Eur"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "lead_time_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time Days"
+          },
+          "payment_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Days"
+          },
+          "quality_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Rating"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TotalsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier",
+          "status",
+          "rank",
+          "score",
+          "subscores",
+          "above_cheapest_eur",
+          "reasons",
+          "currency",
+          "lead_time_days",
+          "payment_days",
+          "quality_rating",
+          "totals",
+          "lines"
+        ],
+        "title": "ResultOut"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -312,6 +873,283 @@
           "csrf_token"
         ],
         "title": "SessionOut"
+      },
+      "SettingsUpdate": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "skonto_enabled": {
+            "type": "boolean",
+            "title": "Skonto Enabled"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/Weights"
+          },
+          "knockout": {
+            "$ref": "#/components/schemas/Knockout"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "skonto_enabled",
+          "weights",
+          "knockout"
+        ],
+        "title": "SettingsUpdate"
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "ranked",
+          "needs_review",
+          "excluded"
+        ],
+        "title": "Status"
+      },
+      "SubscoresOut": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "lead_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Time"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          }
+        },
+        "type": "object",
+        "required": [
+          "price",
+          "lead_time",
+          "payment",
+          "quality"
+        ],
+        "title": "SubscoresOut"
+      },
+      "SupplierQuoteOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "supplier": {
+            "type": "string",
+            "title": "Supplier"
+          },
+          "received_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "supplier",
+          "received_on"
+        ],
+        "title": "SupplierQuoteOut"
+      },
+      "TenderOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "sample": {
+            "type": "boolean",
+            "title": "Sample"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "skonto_enabled": {
+            "type": "boolean",
+            "title": "Skonto Enabled"
+          },
+          "weights": {
+            "$ref": "#/components/schemas/Weights"
+          },
+          "knockout": {
+            "$ref": "#/components/schemas/Knockout"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/PositionOut"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "fx_rates": {
+            "items": {
+              "$ref": "#/components/schemas/FxRateOut"
+            },
+            "type": "array",
+            "title": "Fx Rates"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierQuoteOut"
+            },
+            "type": "array",
+            "title": "Quotes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "sample",
+          "version",
+          "skonto_enabled",
+          "weights",
+          "knockout",
+          "positions",
+          "fx_rates",
+          "quotes"
+        ],
+        "title": "TenderOut"
+      },
+      "TenderSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "sample": {
+            "type": "boolean",
+            "title": "Sample"
+          },
+          "position_count": {
+            "type": "integer",
+            "title": "Position Count"
+          },
+          "quote_count": {
+            "type": "integer",
+            "title": "Quote Count"
+          },
+          "ranked_count": {
+            "type": "integer",
+            "title": "Ranked Count"
+          },
+          "open_checks": {
+            "type": "integer",
+            "title": "Open Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "sample",
+          "position_count",
+          "quote_count",
+          "ranked_count",
+          "open_checks"
+        ],
+        "title": "TenderSummary"
+      },
+      "TotalsOut": {
+        "properties": {
+          "goods_value": {
+            "type": "string",
+            "title": "Goods Value"
+          },
+          "skonto_percent": {
+            "type": "string",
+            "title": "Skonto Percent"
+          },
+          "skonto_amount": {
+            "type": "string",
+            "title": "Skonto Amount"
+          },
+          "freight": {
+            "type": "string",
+            "title": "Freight"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "total_eur": {
+            "type": "string",
+            "title": "Total Eur"
+          },
+          "total_eur_with_skonto": {
+            "type": "string",
+            "title": "Total Eur With Skonto"
+          },
+          "total_eur_without_skonto": {
+            "type": "string",
+            "title": "Total Eur Without Skonto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goods_value",
+          "skonto_percent",
+          "skonto_amount",
+          "freight",
+          "rate",
+          "total",
+          "total_eur",
+          "total_eur_with_skonto",
+          "total_eur_without_skonto"
+        ],
+        "title": "TotalsOut"
       },
       "UserOut": {
         "properties": {
@@ -388,6 +1226,43 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Weights": {
+        "properties": {
+          "price": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Price"
+          },
+          "lead_time": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Lead Time"
+          },
+          "payment": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Payment"
+          },
+          "quality": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Quality"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "price",
+          "lead_time",
+          "payment",
+          "quality"
+        ],
+        "title": "Weights"
       }
     }
   }

@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, ForeignKey, String
+from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.roles import Role
-from app.repositories.database import Base, UtcDateTime
+from app.repositories.database import Base, DecimalText, UtcDateTime
 
 
 class User(Base):
@@ -47,3 +48,118 @@ class UserSession(Base):
     expires_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
     user: Mapped[User] = relationship(lazy="joined")
+
+
+class Tender(Base):
+    __tablename__ = "tender"
+    __table_args__ = (
+        CheckConstraint(
+            "weight_price + weight_lead_time + weight_payment + weight_quality = 100",
+            name="ck_tender_weights",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    # Set for tenders created from invented sample data.
+    sample_key: Mapped[str | None] = mapped_column(String(50), unique=True)
+    skonto_enabled: Mapped[bool] = mapped_column(default=True)
+    weight_price: Mapped[int]
+    weight_lead_time: Mapped[int]
+    weight_payment: Mapped[int]
+    weight_quality: Mapped[int]
+    ko_max_lead_days: Mapped[int | None]
+    ko_min_quality: Mapped[int | None]
+    ko_require_iso9001: Mapped[bool] = mapped_column(default=False)
+    version: Mapped[int] = mapped_column(default=1)
+
+    positions: Mapped[list["Position"]] = relationship(
+        cascade="all, delete-orphan", order_by="Position.number"
+    )
+    fx_rates: Mapped[list["FxRate"]] = relationship(
+        cascade="all, delete-orphan", order_by="FxRate.currency"
+    )
+    quotes: Mapped[list["Quote"]] = relationship(cascade="all, delete-orphan", order_by="Quote.id")
+
+    # Two people cannot overwrite each other unnoticed.
+    __mapper_args__ = {"version_id_col": version}
+
+
+class Position(Base):
+    __tablename__ = "position"
+    __table_args__ = (
+        UniqueConstraint("tender_id", "number", name="uq_position_number"),
+        CheckConstraint("quantity > 0", name="ck_position_quantity"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tender.id", ondelete="CASCADE"))
+    number: Mapped[int]
+    article: Mapped[str] = mapped_column(String(200))
+    quantity: Mapped[int]
+    unit: Mapped[str] = mapped_column(String(20))
+
+
+class FxRate(Base):
+    __tablename__ = "fx_rate"
+    __table_args__ = (UniqueConstraint("tender_id", "currency", name="uq_fx_rate_currency"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tender.id", ondelete="CASCADE"))
+    currency: Mapped[str] = mapped_column(String(3))
+    # Foreign units for one EUR.
+    rate: Mapped[Decimal] = mapped_column(DecimalText)
+    rate_date: Mapped[date]
+
+
+class Supplier(Base):
+    __tablename__ = "supplier"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    fictitious: Mapped[bool] = mapped_column(default=False)
+
+
+class Quote(Base):
+    __tablename__ = "quote"
+    __table_args__ = (
+        UniqueConstraint("tender_id", "supplier_id", name="uq_quote_supplier"),
+        CheckConstraint("quality_rating BETWEEN 1 AND 5", name="ck_quote_quality"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tender.id", ondelete="CASCADE"))
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("supplier.id"))
+    quality_rating: Mapped[int | None]
+    received_on: Mapped[date | None]
+
+    supplier: Mapped[Supplier] = relationship(lazy="joined")
+    values: Mapped[list["FieldValue"]] = relationship(
+        cascade="all, delete-orphan", order_by="FieldValue.id", lazy="selectin"
+    )
+
+
+class FieldValue(Base):
+    """One value of a quote. Sample data, parsers, models and people all write this table."""
+
+    __tablename__ = "field_value"
+    __table_args__ = (
+        CheckConstraint(
+            "origin IN ('sample', 'offline', 'ollama', 'manual')", name="ck_field_value_origin"
+        ),
+        CheckConstraint(
+            "status IN ('verified', 'needs_review', 'corrected', 'manual')",
+            name="ck_field_value_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quote_id: Mapped[int] = mapped_column(ForeignKey("quote.id", ondelete="CASCADE"), index=True)
+    # Empty for values of the whole quote, such as freight.
+    position_id: Mapped[int | None] = mapped_column(ForeignKey("position.id", ondelete="CASCADE"))
+    tier_no: Mapped[int | None]
+    key: Mapped[str] = mapped_column(String(40))
+    value: Mapped[str | None] = mapped_column(Text)
+    origin: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20))
+    review_reason: Mapped[str | None] = mapped_column(String(40))
