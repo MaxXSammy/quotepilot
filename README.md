@@ -156,7 +156,9 @@ npm run dev
 | Ordner | Befehle |
 |---|---|
 | `backend` | `ruff format --check .`, `ruff check .`, `mypy app`, `pytest` |
-| `frontend` | `npm run lint`, `npm test`, `npm run build` |
+| `frontend` | `npm run lint`, `npm test`, `npm run build`, danach `npm run test:e2e` |
+
+Die Browsertests prüfen den Kernablauf und die Handybreite gegen das gebaute Frontend mit einer Wegwerf-Datenbank. Sie nutzen einen installierten Browser (unter Windows Edge, sonst Chrome).
 
 Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann `npm run generate:api` (Frontend).
 

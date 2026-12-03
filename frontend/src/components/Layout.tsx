@@ -20,9 +20,12 @@ export function Layout({ session }: { session: Session }) {
       >
         Zum Inhalt springen
       </a>
-      <div className="flex flex-col gap-4 border-b border-slate-200 bg-white p-4 md:border-r md:border-b-0">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 border-b border-slate-200 bg-white p-3 md:flex md:flex-col md:items-stretch md:gap-4 md:border-r md:border-b-0 md:p-4">
         <p className="px-3 text-lg font-bold">QuotePilot</p>
-        <nav aria-label="Hauptmenü" className="flex flex-wrap gap-1 md:flex-col">
+        <nav
+          aria-label="Hauptmenü"
+          className="order-last col-span-2 grid grid-cols-3 gap-1 text-center text-sm md:order-none md:flex md:flex-col md:text-left md:text-base"
+        >
           {VIEWS.map((view) => (
             <NavLink key={view.path} to={view.path} end className={link}>
               {view.title}
@@ -34,12 +37,14 @@ export function Layout({ session }: { session: Session }) {
             </NavLink>
           )}
         </nav>
-        <div className="px-3 text-sm text-slate-600 md:mt-auto">
+        <div className="justify-self-end px-3 text-right text-sm text-slate-600 md:mt-auto md:justify-self-auto md:text-left">
           <p className="font-medium text-slate-900">{user.display_name}</p>
-          <p>{user.roles.map((role) => ROLE_LABELS[role]).join(", ")}</p>
+          <p className="hidden md:block">
+            {user.roles.map((role) => ROLE_LABELS[role]).join(", ")}
+          </p>
           <button
             type="button"
-            className="mt-2 text-blue-800 underline"
+            className="text-blue-800 underline md:mt-2"
             disabled={logout.isPending}
             onClick={() =>
               logout.mutate(session.csrf_token, { onSuccess: () => void navigate("/") })

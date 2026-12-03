@@ -8,68 +8,138 @@ const number = `${cell} text-right whitespace-nowrap tabular-nums`;
 
 type Totals = NonNullable<QuoteResult["totals"]>;
 
-function subscores(result: QuoteResult) {
-  const scores = result.subscores;
-  if (!scores) return "";
-  return (
-    [
-      ["Kosten", scores.price],
-      ["Lieferzeit", scores.lead_time],
-      ["Zahlungsziel", scores.payment],
-      ["Qualität", scores.quality],
-    ] as const
-  )
-    .flatMap(([label, value]) => (value === null ? [] : [`${label} ${amount(value)}`]))
-    .join(" · ");
+type Weights = Comparison["weights"];
+
+const CRITERIA = [
+  { key: "price", label: "Kosten", bar: "bg-blue-600" },
+  { key: "lead_time", label: "Lieferzeit", bar: "bg-emerald-600" },
+  { key: "payment", label: "Zahlungsziel", bar: "bg-amber-500" },
+  { key: "quality", label: "Qualität", bar: "bg-violet-500" },
+] as const;
+
+function criterionValue(result: QuoteResult, key: (typeof CRITERIA)[number]["key"]) {
+  if (key === "price") return result.totals ? `${amount(result.totals.total_eur)} €` : "–";
+  if (key === "lead_time") return `${result.lead_time_days ?? "–"} Tage`;
+  if (key === "payment") return `${result.payment_days ?? "–"} Tage`;
+  return `${result.quality_rating ?? "–"} von 5`;
 }
 
-export function Ranking({ results }: { results: QuoteResult[] }) {
+/** What each criterion adds to the score. Only the picture is derived here, never the score. */
+function ScoreBar({ result, weights }: { result: QuoteResult; weights: Weights }) {
+  return (
+    <div aria-hidden="true" className="flex h-2.5 overflow-hidden rounded-full bg-slate-100">
+      {CRITERIA.map(({ key, bar }) => (
+        <div
+          key={key}
+          className={bar}
+          style={{ width: `${(Number(result.subscores?.[key] ?? 0) * weights[key]) / 100}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function Ranking({ results, weights }: { results: QuoteResult[]; weights: Weights }) {
   if (!results.length) return <Empty>Kein Angebot erfüllt alle Kriterien.</Empty>;
   return (
-    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Rangfolge">
-      <table className="w-full text-left text-sm">
-        <thead className="text-slate-600">
-          <tr>
-            <th className={cell}>Rang</th>
-            <th className={cell}>Lieferant</th>
-            <th className={number}>Punkte</th>
-            <th className={number}>Gesamtkosten</th>
-            <th className={number}>zum Günstigsten</th>
-            <th className={number}>ohne Skonto</th>
-            <th className={number}>Lieferzeit</th>
-            <th className={number}>Zahlungsziel</th>
-            <th className={number}>Qualität</th>
-          </tr>
-        </thead>
-        <tbody>
-          {results.map((result) => (
-            <tr key={result.quote_id} className="border-t border-slate-200">
-              <td className={cell}>{result.rank}</td>
-              <td className={cell}>
-                <span className="font-medium">{result.supplier}</span>
-                {result.suspicious && (
-                  <span className="block text-xs text-red-800">verdächtiger Inhalt</span>
-                )}
-                <span className="block text-xs text-slate-600">
-                  Teilpunkte: {subscores(result)}
-                </span>
-              </td>
-              <td className={`${number} font-semibold`}>{result.score && amount(result.score)}</td>
-              <td className={number}>{result.totals && `${amount(result.totals.total_eur)} €`}</td>
-              <td className={number}>
-                {result.above_cheapest_eur && `+${amount(result.above_cheapest_eur)} €`}
-              </td>
-              <td className={number}>
-                {result.totals && `${amount(result.totals.total_eur_without_skonto)} €`}
-              </td>
-              <td className={number}>{result.lead_time_days ?? "–"} Tage</td>
-              <td className={number}>{result.payment_days ?? "–"} Tage</td>
-              <td className={number}>{result.quality_rating ?? "–"}/5</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ol aria-label="Rangfolge" className="space-y-3">
+      {results.map((result) => (
+        <li key={result.quote_id} className="rounded-lg border border-slate-200 p-3 text-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className="text-base font-semibold">
+              {result.rank}. {result.supplier}
+            </p>
+            <p>
+              <span className="text-lg font-semibold tabular-nums">
+                {result.score && amount(result.score)}
+              </span>{" "}
+              Punkte
+            </p>
+          </div>
+          {result.suspicious && <p className="text-xs text-red-800">verdächtiger Inhalt</p>}
+          <div className="mt-2">
+            <ScoreBar result={result} weights={weights} />
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {CRITERIA.map(({ key, label, bar }) => (
+              <div key={key}>
+                <dt className="flex items-center gap-1.5 text-xs text-slate-600">
+                  <span aria-hidden="true" className={`size-2 rounded-full ${bar}`} />
+                  {label} · {weights[key]} %
+                </dt>
+                <dd className="font-medium tabular-nums">{criterionValue(result, key)}</dd>
+                <dd className="text-xs text-slate-600 tabular-nums">
+                  {result.subscores?.[key] != null
+                    ? `${amount(result.subscores[key])} Teilpunkte`
+                    : "nicht gewertet"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {result.totals && (
+            <p className="mt-2 text-xs text-slate-600">
+              {result.above_cheapest_eur &&
+                `+${amount(result.above_cheapest_eur)} € zum günstigsten bewerteten Angebot · `}
+              ohne Skonto {amount(result.totals.total_eur_without_skonto)} €
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Where the first rank is ahead of every other ranked quote, in words. */
+function strengths(first: QuoteResult, others: QuoteResult[]) {
+  const found: string[] = [];
+  const beats = (pick: (r: QuoteResult) => number | null, better: (a: number, b: number) => boolean) =>
+    others.length > 0 &&
+    others.every((other) => {
+      const [mine, theirs] = [pick(first), pick(other)];
+      return mine !== null && theirs !== null && better(mine, theirs);
+    });
+  if (beats((r) => r.lead_time_days, (a, b) => a < b))
+    found.push(`die kürzeste Lieferzeit (${first.lead_time_days} Tage)`);
+  if (beats((r) => r.payment_days, (a, b) => a > b))
+    found.push(`das längste Zahlungsziel (${first.payment_days} Tage)`);
+  if (beats((r) => r.quality_rating, (a, b) => a > b))
+    found.push(`die beste Qualitätsnote (${first.quality_rating} von 5)`);
+  return found;
+}
+
+const list = new Intl.ListFormat("de-DE");
+
+export function Recommendation({ results }: { results: QuoteResult[] }) {
+  const [first, ...others] = results;
+  if (!first?.totals || !first.score) return null;
+  const above = Number(first.above_cheapest_eur ?? 0);
+  const ahead = strengths(first, others);
+  return (
+    <section
+      aria-label="Empfehlung"
+      className="rounded-xl border-2 border-blue-700 bg-white p-5"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-sm text-slate-600">Rang 1 nach Punkten</p>
+          <h2 className="text-2xl font-semibold">{first.supplier}</h2>
+        </div>
+        <p className="text-right">
+          <span className="block text-3xl font-semibold tabular-nums">{amount(first.score)}</span>
+          <span className="text-sm text-slate-600">von 100 Punkten</span>
+        </p>
+      </div>
+      <p className="mt-2">
+        {amount(first.totals.total_eur)} € Gesamtkosten,{" "}
+        {above > 0
+          ? `${amount(first.above_cheapest_eur!)} € über dem günstigsten bewerteten Angebot.`
+          : "das günstigste bewertete Angebot."}
+        {ahead.length > 0 && ` Außerdem ${list.format(ahead)}.`}
+      </p>
+      {first.suspicious && (
+        <p className="mt-2 text-sm text-red-800">Achtung: Das Dokument enthält verdächtigen Inhalt.</p>
+      )}
+    </section>
   );
 }
 
@@ -155,7 +225,7 @@ export function Calculation({ data }: { data: Comparison }) {
         <tbody>
           {positions.map(([position, article]) => (
             <tr key={position} className="border-t border-slate-200">
-              <th scope="row" className={`${cell} text-left font-normal`}>
+              <th scope="row" className={`${cell} sticky left-0 bg-white text-left font-normal`}>
                 {article}
               </th>
               {data.results.map((result) => {
@@ -180,7 +250,7 @@ export function Calculation({ data }: { data: Comparison }) {
           ))}
           {summaryRows(data.skonto_enabled).map(([label, pick]) => (
             <tr key={label} className="border-t border-slate-200 last:font-semibold">
-              <th scope="row" className={`${cell} text-left font-normal`}>
+              <th scope="row" className={`${cell} sticky left-0 bg-white text-left font-normal`}>
                 {label}
               </th>
               {data.results.map((result) => (

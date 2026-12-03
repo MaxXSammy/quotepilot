@@ -1,9 +1,9 @@
 import { api, type Session } from "../api/client";
 import { useComparison } from "../api/queries";
-import { Calculation, NotRanked, notesFor, Ranking } from "../components/results";
+import { Calculation, NotRanked, notesFor, Ranking, Recommendation } from "../components/results";
 import { Empty, ErrorState, Loading } from "../components/states";
 import { CurrentTender } from "../components/TenderScope";
-import { Card, PageHeader, primaryButton } from "../components/ui";
+import { Card, Folded, PageHeader, secondaryButton } from "../components/ui";
 
 function ComparisonView({ id }: { id: number }) {
   const comparison = useComparison(id);
@@ -25,34 +25,34 @@ function ComparisonView({ id }: { id: number }) {
       </>
     );
   }
-  const { weights } = data;
   const notes = notesFor(data.results);
+  const ranked = data.results.filter((result) => result.status === "ranked");
+  const others = data.results.filter((result) => result.status !== "ranked");
 
   return (
     <>
       <PageHeader
         title="Vergleich"
-        subtitle={`${data.title} · Gesamtkosten in Euro, ${data.skonto_enabled ? "mit" : "ohne"} Skonto · Gewichte ${weights.price} / ${weights.lead_time} / ${weights.payment} / ${weights.quality}`}
+        subtitle={`${data.title} · Gesamtkosten in Euro, ${data.skonto_enabled ? "mit" : "ohne"} Skonto`}
       />
       <div className="space-y-4">
+        <Recommendation results={ranked} />
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold">Rangfolge</h2>
-            <a className={primaryButton} href={api.exportUrl(id)} download>
+            <a className={secondaryButton} href={api.exportUrl(id)} download>
               Als Excel exportieren
             </a>
           </div>
-          <Ranking results={data.results.filter((result) => result.status === "ranked")} />
+          <Ranking results={ranked} weights={data.weights} />
         </Card>
-        <Card>
-          <h2 className="mb-3 font-semibold">Nicht in der Rangfolge</h2>
-          <NotRanked
-            tender={id}
-            results={data.results.filter((result) => result.status !== "ranked")}
-          />
-        </Card>
-        <Card>
-          <h2 className="mb-3 font-semibold">Warnungen und Hinweise</h2>
+        {others.length > 0 && (
+          <Card>
+            <h2 className="mb-3 font-semibold">Nicht in der Rangfolge</h2>
+            <NotRanked tender={id} results={others} />
+          </Card>
+        )}
+        <Folded title={`Warnungen und Hinweise (${notes.length})`}>
           {notes.length === 0 && <Empty>Keine.</Empty>}
           <ul className="space-y-2">
             {notes.map((note) => (
@@ -64,11 +64,10 @@ function ComparisonView({ id }: { id: number }) {
               </li>
             ))}
           </ul>
-        </Card>
-        <Card>
-          <h2 className="mb-3 font-semibold">Rechenweg</h2>
+        </Folded>
+        <Folded title="Rechenweg je Position">
           <Calculation data={data} />
-        </Card>
+        </Folded>
       </div>
     </>
   );

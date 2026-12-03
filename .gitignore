@@ -20,3 +20,5 @@ CLAUDE.md
 
 # Local notes, never published
 private/
+test-results/
+playwright-report/
