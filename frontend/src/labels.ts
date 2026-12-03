@@ -1,4 +1,4 @@
-import type { Persona, Role } from "./api/client";
+import type { Persona, Review, Role } from "./api/client";
 
 export const ROLE_LABELS: Record<Role, string> = {
   buyer: "Einkäufer",
@@ -12,3 +12,16 @@ export const PERSONAS: { persona: Persona; label: string }[] = [
   { persona: "admin", label: "Admin" },
   { persona: "lead", label: "Einkäufer + Freigeber" },
 ];
+
+export const QUOTE_STATUS: Record<Review["status"], string> = {
+  ranked: "bewertet",
+  needs_review: "Prüfung nötig",
+  excluded: "ausgeschlossen (K.-o.)",
+};
+
+export const VALUE_STATUS: Record<string, string> = {
+  verified: "belegt",
+  needs_review: "prüfen",
+  corrected: "korrigiert",
+  manual: "von Hand",
+};

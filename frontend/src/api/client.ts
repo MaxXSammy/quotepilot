@@ -10,6 +10,13 @@ export type Tender = components["schemas"]["TenderOut"];
 export type Comparison = components["schemas"]["ComparisonOut"];
 export type QuoteResult = components["schemas"]["ResultOut"];
 export type SettingsUpdate = components["schemas"]["SettingsUpdate"];
+export type Review = components["schemas"]["ReviewOut"];
+export type Field = components["schemas"]["FieldOut"];
+export type Slot = components["schemas"]["SlotOut"];
+export type SourceDocument = components["schemas"]["DocumentOut"];
+export type Correction = components["schemas"]["Correction"];
+export type QualityRating = components["schemas"]["QualityRating"];
+export type QuoteAdded = components["schemas"]["QuoteAdded"];
 
 export class ApiError extends Error {
   constructor(
@@ -23,12 +30,15 @@ export class ApiError extends Error {
 interface Options {
   method?: "GET" | "POST" | "PUT";
   body?: unknown;
+  /** Sent as it is, instead of a JSON body. */
+  file?: Blob;
   csrfToken?: string;
 }
 
-async function request<T>(path: string, { method = "GET", body, csrfToken }: Options = {}) {
+async function request<T>(path: string, { method = "GET", body, file, csrfToken }: Options = {}) {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (file) headers["Content-Type"] = "application/octet-stream";
   if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
 
   let response: Response;
@@ -36,7 +46,7 @@ async function request<T>(path: string, { method = "GET", body, csrfToken }: Opt
     response = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
       credentials: "same-origin",
     });
   } catch {
@@ -75,6 +85,30 @@ export const api = {
   comparison: (id: number) => request<Comparison>(`/tenders/${id}/comparison`),
   updateSettings: (id: number, body: SettingsUpdate, csrfToken: string) =>
     request<Tender>(`/tenders/${id}/settings`, { method: "PUT", body, csrfToken }),
+  review: (tender: number, quote: number) =>
+    request<Review>(`/tenders/${tender}/quotes/${quote}`),
+  correct: (tender: number, quote: number, body: Correction, csrfToken: string) =>
+    request<Review>(`/tenders/${tender}/quotes/${quote}/values`, {
+      method: "PUT",
+      body,
+      csrfToken,
+    }),
+  rateQuality: (tender: number, quote: number, body: QualityRating, csrfToken: string) =>
+    request<Review>(`/tenders/${tender}/quotes/${quote}/quality`, {
+      method: "PUT",
+      body,
+      csrfToken,
+    }),
+  loadSampleQuote: (tender: number, csrfToken: string) =>
+    request<QuoteAdded>(`/tenders/${tender}/sample-quotes`, { method: "POST", csrfToken }),
+  uploadQuote: (tender: number, supplier: string, file: File, csrfToken: string) => {
+    const query = new URLSearchParams({ supplier, filename: file.name });
+    return request<QuoteAdded>(`/tenders/${tender}/documents?${query}`, {
+      method: "POST",
+      file,
+      csrfToken,
+    });
+  },
   /** A plain link, so the browser handles the download. */
   exportUrl: (id: number) => `/api/tenders/${id}/export.xlsx`,
 };

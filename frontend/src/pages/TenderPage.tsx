@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError, type Session, type SettingsUpdate, type Tender } from "../api/client";
 import { useTender, useUpdateSettings } from "../api/queries";
-import { ErrorState, Loading } from "../components/states";
+import { AddQuote } from "../components/AddQuote";
+import { Empty, ErrorState, Loading } from "../components/states";
 import { CurrentTender } from "../components/TenderScope";
 import { Card, input, PageHeader, primaryButton, secondaryButton } from "../components/ui";
 import { count, day, price } from "../format";
@@ -185,16 +186,27 @@ function TenderView({ id, session }: { id: number; session: Session }) {
             </tbody>
           </table>
           <h2 className="mt-6 mb-2 font-semibold">Angebote</h2>
+          {data.quotes.length === 0 && <Empty>Noch keine Angebote.</Empty>}
           <ul className="space-y-1 text-sm">
             {data.quotes.map((quote) => (
               <li key={quote.id}>
-                {quote.supplier}
+                <Link
+                  className="text-blue-800 underline"
+                  to={`/pruefen?ausschreibung=${id}&angebot=${quote.id}`}
+                >
+                  {quote.supplier}
+                </Link>
                 {quote.received_on && (
                   <span className="text-slate-600"> · Eingang {day(quote.received_on)}</span>
                 )}
+                {quote.open_values > 0 && (
+                  <span className="text-amber-900"> · {quote.open_values} offen</span>
+                )}
+                {quote.suspicious && <span className="text-red-800"> · verdächtiger Inhalt</span>}
               </li>
             ))}
           </ul>
+          {editable && <AddQuote tender={data} csrfToken={session.csrf_token} />}
           <h2 className="mt-6 mb-2 font-semibold">Wechselkurse</h2>
           {data.fx_rates.length === 0 && <p className="text-sm">Nur Euro.</p>}
           {data.fx_rates.map((rate) => (
