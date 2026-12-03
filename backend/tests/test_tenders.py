@@ -51,12 +51,23 @@ def set_field(client: TestClient, supplier: str, key: str, **changes: object) ->
 
 
 def add_freight(client: TestClient, supplier: str, amount: str) -> None:
-    with Session(client.app.state.engine) as db:
-        quote = db.scalar(select(Quote).join(Supplier).where(Supplier.name == supplier))
-        assert quote is not None
-        for key, value in (("freight_term", "amount"), ("freight_amount", amount)):
-            quote.values.append(FieldValue(key=key, value=value, origin="manual", status="manual"))
-        db.commit()
+    headers = {"X-CSRF-Token": client.get("/api/auth/me").json()["csrf_token"]}
+    quote_id = next(
+        r["quote_id"] for r in comparison(client)["results"] if r["supplier"] == supplier
+    )
+    for key, value in (("freight_term", "amount"), ("freight_amount", amount)):
+        body = {
+            "version": client.get("/api/tenders/1").json()["version"],
+            "key": key,
+            "position": None,
+            "tier_no": None,
+            "value": value,
+            "reason": "telefonisch bestätigt",
+        }
+        response = client.put(
+            f"/api/tenders/1/quotes/{quote_id}/values", json=body, headers=headers
+        )
+        assert response.status_code == 200, response.text
 
 
 def settings(version: int, **changes: object) -> dict[str, object]:
@@ -66,6 +77,11 @@ def settings(version: int, **changes: object) -> dict[str, object]:
         "weights": {"price": 60, "lead_time": 20, "payment": 10, "quality": 10},
         "knockout": {"max_lead_days": 35, "min_quality": None, "require_iso9001": False},
     } | changes
+
+
+def version(client: TestClient) -> int:
+    # Admins may not read tenders; any number will do for their refused request.
+    return client.get("/api/tenders/1").json().get("version", 1)
 
 
 def money(value: str | None) -> Decimal | None:
@@ -153,15 +169,16 @@ def test_missing_exchange_rate_needs_review(demo: TestClient) -> None:
 def test_overview_counts_open_checks(demo: TestClient) -> None:
     demo_login(demo)
 
-    [summary] = demo.get("/api/tenders").json()
+    summary, empty = demo.get("/api/tenders").json()
+    assert empty["quote_count"] == 0
 
     assert (summary["quote_count"], summary["ranked_count"], summary["open_checks"]) == (5, 3, 1)
 
 
 def test_sample_data_is_loaded_only_once(demo: TestClient) -> None:
     with Session(demo.app.state.engine) as db:
-        assert sample_data.load(db, SAMPLEDATA) is False
-        assert len(db.scalars(select(Tender)).all()) == 1
+        assert sample_data.load(db, SAMPLEDATA, isolate=False) is False
+        assert len(db.scalars(select(Tender)).all()) == 2
 
 
 @pytest.mark.parametrize(
@@ -173,32 +190,37 @@ def test_rights_per_role(demo: TestClient, persona: str, read: int, write: int) 
 
     for path in ("", "/1", "/1/comparison", "/1/export.xlsx"):
         assert demo.get(f"/api/tenders{path}").status_code == read, path
-    response = demo.put("/api/tenders/1/settings", json=settings(1), headers=headers)
+    body = settings(version(demo))
+    response = demo.put("/api/tenders/1/settings", json=body, headers=headers)
     assert response.status_code == write
 
 
 def test_changing_settings_needs_the_csrf_token(demo: TestClient) -> None:
     demo_login(demo)
 
-    assert demo.put("/api/tenders/1/settings", json=settings(1)).status_code == 403
+    assert demo.put("/api/tenders/1/settings", json=settings(version(demo))).status_code == 403
 
 
 def test_settings_change_the_result_and_the_version(demo: TestClient) -> None:
     headers = demo_login(demo)
+    before = version(demo)
 
     response = demo.put(
-        "/api/tenders/1/settings", json=settings(1, skonto_enabled=False), headers=headers
+        "/api/tenders/1/settings", json=settings(before, skonto_enabled=False), headers=headers
     )
 
-    assert response.json()["version"] == 2
+    assert response.json()["version"] == before + 1
     assert by_supplier(demo)["Veltrin Metall GmbH"]["totals"]["total_eur"] == "8211.50"
 
 
 def test_outdated_version_cannot_overwrite(demo: TestClient) -> None:
     headers = demo_login(demo)
-    demo.put("/api/tenders/1/settings", json=settings(1, skonto_enabled=False), headers=headers)
+    before = version(demo)
+    demo.put(
+        "/api/tenders/1/settings", json=settings(before, skonto_enabled=False), headers=headers
+    )
 
-    response = demo.put("/api/tenders/1/settings", json=settings(1), headers=headers)
+    response = demo.put("/api/tenders/1/settings", json=settings(before), headers=headers)
 
     assert response.status_code == 409
     assert demo.get("/api/tenders/1").json()["skonto_enabled"] is False
@@ -216,7 +238,9 @@ def test_outdated_version_cannot_overwrite(demo: TestClient) -> None:
 def test_invalid_settings_are_refused(demo: TestClient, changes: dict[str, object]) -> None:
     headers = demo_login(demo)
 
-    response = demo.put("/api/tenders/1/settings", json=settings(1, **changes), headers=headers)
+    response = demo.put(
+        "/api/tenders/1/settings", json=settings(version(demo), **changes), headers=headers
+    )
 
     assert response.status_code == 422
 

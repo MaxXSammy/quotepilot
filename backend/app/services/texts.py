@@ -14,6 +14,7 @@ FIELDS = {
     "freight_term": "Frachtbedingung",
     "freight_amount": "Fracht",
     "skonto_percent": "Skonto",
+    "skonto_days": "Skontofrist",
     "payment_days": "Zahlungsziel",
     "lead_time_days": "Lieferzeit",
     "iso9001": "ISO 9001",
@@ -54,3 +55,25 @@ def exclusion(reason: Exclusion, knockout: Knockout) -> str:
     if reason is Exclusion.QUALITY:
         return f"Qualitätsnote unter {knockout.min_quality}"
     return "Kein ISO-9001-Nachweis"
+
+
+_REVIEW = {
+    "missing": "Im Dokument nicht beziffert",
+    "conflict": "Widersprüchliche Angaben",
+    "not_found_in_source": "Nicht an der Fundstelle belegt",
+    "hidden_text": "Stammt aus unsichtbarem Text",
+}
+
+
+def field_label(key: str, position: int | None = None, tier_no: int | None = None) -> str:
+    label = FIELDS.get(key, key)
+    if tier_no is not None:
+        label = f"{label} (Stufe {tier_no})"
+    return label if position is None else f"Position {position}: {label}"
+
+
+def review_note(reason: str | None, candidates: list[str]) -> str | None:
+    if reason is None:
+        return None
+    note = _REVIEW.get(reason, "Bitte prüfen")
+    return f"{note}: {' oder '.join(candidates)}" if candidates else note

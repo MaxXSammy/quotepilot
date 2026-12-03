@@ -17,4 +17,6 @@ class Settings(BaseSettings):
     login_attempts_per_ip: int = 20
     login_window_seconds: int = 900
     static_dir: Path | None = None
+    # Parse documents in a child process with a time limit. Tests may switch it off.
+    isolate_parser: bool = True
     sample_data_dir: Path = Path(__file__).resolve().parents[2] / "sampledata"

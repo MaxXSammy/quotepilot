@@ -208,6 +208,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tenders/{tender_id}/sample-quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Load Sample Quote */
+        post: operations["load_sample_quote_api_tenders__tender_id__sample_quotes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Quote */
+        post: operations["upload_quote_api_tenders__tender_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/quotes/{quote_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review */
+        get: operations["get_review_api_tenders__tender_id__quotes__quote_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/quotes/{quote_id}/values": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Correct Value */
+        put: operations["correct_value_api_tenders__tender_id__quotes__quote_id__values_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tenders/{tender_id}/quotes/{quote_id}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rate Quality */
+        put: operations["rate_quality_api_tenders__tender_id__quotes__quote_id__quality_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -221,6 +306,28 @@ export interface components {
              * @enum {string}
              */
             extraction_mode: "offline" | "ollama";
+        };
+        /** Cell */
+        Cell: {
+            /** Text */
+            text: string;
+            /** Ref */
+            ref?: string | null;
+            /**
+             * Column
+             * @default 1
+             */
+            column: number;
+            /**
+             * Numeric
+             * @default false
+             */
+            numeric: boolean;
+            /**
+             * Hidden
+             * @default false
+             */
+            hidden: boolean;
         };
         /** ComparisonOut */
         ComparisonOut: {
@@ -236,9 +343,84 @@ export interface components {
             /** Results */
             results: components["schemas"]["ResultOut"][];
         };
+        /** Correction */
+        Correction: {
+            /** Version */
+            version: number;
+            /** Key */
+            key: string;
+            /** Position */
+            position: number | null;
+            /** Tier No */
+            tier_no: number | null;
+            /** Value */
+            value: string | null;
+            /** Reason */
+            reason: string;
+        };
         /** DemoLoginRequest */
         DemoLoginRequest: {
             persona: components["schemas"]["Persona"];
+        };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Id */
+            id: number;
+            /** Filename */
+            filename: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pdf" | "xlsx" | "csv";
+            /** Flags */
+            flags: components["schemas"]["Flag"][];
+            /** Rows */
+            rows: components["schemas"]["Row"][];
+        };
+        /** FieldOut */
+        FieldOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Position */
+            position: number | null;
+            /** Tier No */
+            tier_no: number | null;
+            /** Value */
+            value: string | null;
+            /** Status */
+            status: string;
+            /** Note */
+            note: string | null;
+            /** Origin */
+            origin: string;
+            /** Raw Text */
+            raw_text: string | null;
+            /** Document Id */
+            document_id: number | null;
+            locator: components["schemas"]["Locator"] | null;
+            /** Candidates */
+            candidates: string[];
+            /** Original Value */
+            original_value: string | null;
+            /** Correction Reason */
+            correction_reason: string | null;
+            /** Corrected By */
+            corrected_by: string | null;
+        };
+        /** Flag */
+        Flag: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "instruction" | "hidden_text";
+            /** Row */
+            row: number;
+            /** Snippet */
+            snippet: string;
         };
         /** FxRateOut */
         FxRateOut: {
@@ -306,6 +488,23 @@ export interface components {
             /** Hints */
             hints: components["schemas"]["HintOut"][];
         };
+        /** Locator */
+        Locator: {
+            /** Row Index */
+            row_index: number;
+            /** Cell Index */
+            cell_index: number | null;
+            /** Sheet */
+            sheet: string | null;
+            /** Ref */
+            ref: string | null;
+            /** Page */
+            page: number | null;
+            /** Row */
+            row: number;
+            /** Column */
+            column: number | null;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -329,12 +528,28 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** QualityRating */
+        QualityRating: {
+            /** Version */
+            version: number;
+            /** Rating */
+            rating: number | null;
+        };
+        /** QuoteAdded */
+        QuoteAdded: {
+            /** Quote Id */
+            quote_id: number;
+            /** Supplier */
+            supplier: string;
+        };
         /** ResultOut */
         ResultOut: {
             /** Quote Id */
             quote_id: number;
             /** Supplier */
             supplier: string;
+            /** Suspicious */
+            suspicious: boolean;
             status: components["schemas"]["Status"];
             /** Rank */
             rank: number | null;
@@ -357,11 +572,47 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["LineOut"][];
         };
+        /** ReviewOut */
+        ReviewOut: {
+            /** Tender Id */
+            tender_id: number;
+            /** Quote Id */
+            quote_id: number;
+            /** Supplier */
+            supplier: string;
+            /** Version */
+            version: number;
+            /** Quality Rating */
+            quality_rating: number | null;
+            status: components["schemas"]["Status"];
+            /** Reasons */
+            reasons: string[];
+            /** Documents */
+            documents: components["schemas"]["DocumentOut"][];
+            /** Fields */
+            fields: components["schemas"]["FieldOut"][];
+            /** Slots */
+            slots: components["schemas"]["SlotOut"][];
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "buyer" | "approver" | "admin";
+        /**
+         * Row
+         * @description A spreadsheet or CSV row, or one line of a PDF page.
+         */
+        Row: {
+            /** Number */
+            number: number;
+            /** Sheet */
+            sheet?: string | null;
+            /** Page */
+            page?: number | null;
+            /** Cells */
+            cells: components["schemas"]["Cell"][];
+        };
         /** SessionOut */
         SessionOut: {
             user: components["schemas"]["UserOut"];
@@ -376,6 +627,18 @@ export interface components {
             skonto_enabled: boolean;
             weights: components["schemas"]["Weights"];
             knockout: components["schemas"]["Knockout"];
+        };
+        /**
+         * SlotOut
+         * @description A field that has no value yet and may be added by hand.
+         */
+        SlotOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Position */
+            position: number | null;
         };
         /**
          * Status
@@ -401,6 +664,12 @@ export interface components {
             supplier: string;
             /** Received On */
             received_on: string | null;
+            /** Quality Rating */
+            quality_rating: number | null;
+            /** Open Values */
+            open_values: number;
+            /** Suspicious */
+            suspicious: boolean;
         };
         /** TenderOut */
         TenderOut: {
@@ -422,6 +691,10 @@ export interface components {
             fx_rates: components["schemas"]["FxRateOut"][];
             /** Quotes */
             quotes: components["schemas"]["SupplierQuoteOut"][];
+            /** Sample Quotes Waiting */
+            sample_quotes_waiting: number;
+            /** Uploads Allowed */
+            uploads_allowed: boolean;
         };
         /** TenderSummary */
         TenderSummary: {
@@ -806,6 +1079,179 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    load_sample_quote_api_tenders__tender_id__sample_quotes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_quote_api_tenders__tender_id__documents_post: {
+        parameters: {
+            query: {
+                supplier: string;
+                filename: string;
+            };
+            header?: never;
+            path: {
+                tender_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_review_api_tenders__tender_id__quotes__quote_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+                quote_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_value_api_tenders__tender_id__quotes__quote_id__values_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+                quote_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Correction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_quality_api_tenders__tender_id__quotes__quote_id__quality_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tender_id: number;
+                quote_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualityRating"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
                 };
             };
             /** @description Validation Error */

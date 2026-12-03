@@ -387,6 +387,296 @@
           }
         }
       }
+    },
+    "/api/tenders/{tender_id}/sample-quotes": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Load Sample Quote",
+        "operationId": "load_sample_quote_api_tenders__tender_id__sample_quotes_post",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteAdded"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/documents": {
+      "post": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Upload Quote",
+        "operationId": "upload_quote_api_tenders__tender_id__documents_post",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          },
+          {
+            "name": "supplier",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 200,
+              "pattern": "\\S",
+              "title": "Supplier"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 255,
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteAdded"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/quotes/{quote_id}": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Get Review",
+        "operationId": "get_review_api_tenders__tender_id__quotes__quote_id__get",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          },
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Quote Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/quotes/{quote_id}/values": {
+      "put": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Correct Value",
+        "operationId": "correct_value_api_tenders__tender_id__quotes__quote_id__values_put",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          },
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Quote Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Correction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenders/{tender_id}/quotes/{quote_id}/quality": {
+      "put": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Rate Quality",
+        "operationId": "rate_quality_api_tenders__tender_id__quotes__quote_id__quality_put",
+        "parameters": [
+          {
+            "name": "tender_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Tender Id"
+            }
+          },
+          {
+            "name": "quote_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Quote Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualityRating"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -412,6 +702,45 @@
           "extraction_mode"
         ],
         "title": "AppConfig"
+      },
+      "Cell": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "column": {
+            "type": "integer",
+            "title": "Column",
+            "default": 1
+          },
+          "numeric": {
+            "type": "boolean",
+            "title": "Numeric",
+            "default": false
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Cell"
       },
       "ComparisonOut": {
         "properties": {
@@ -453,6 +782,69 @@
         ],
         "title": "ComparisonOut"
       },
+      "Correction": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Key"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "tier_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier No"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "key",
+          "position",
+          "tier_no",
+          "value",
+          "reason"
+        ],
+        "title": "Correction"
+      },
       "DemoLoginRequest": {
         "properties": {
           "persona": {
@@ -465,6 +857,232 @@
           "persona"
         ],
         "title": "DemoLoginRequest"
+      },
+      "DocumentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "xlsx",
+              "csv"
+            ],
+            "title": "Kind"
+          },
+          "flags": {
+            "items": {
+              "$ref": "#/components/schemas/Flag"
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/Row"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "kind",
+          "flags",
+          "rows"
+        ],
+        "title": "DocumentOut"
+      },
+      "FieldOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "tier_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier No"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "raw_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Text"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Locator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "original_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Value"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "corrected_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "position",
+          "tier_no",
+          "value",
+          "status",
+          "note",
+          "origin",
+          "raw_text",
+          "document_id",
+          "locator",
+          "candidates",
+          "original_value",
+          "correction_reason",
+          "corrected_by"
+        ],
+        "title": "FieldOut"
+      },
+      "Flag": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "instruction",
+              "hidden_text"
+            ],
+            "title": "Kind"
+          },
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "row",
+          "snippet"
+        ],
+        "title": "Flag"
       },
       "FxRateOut": {
         "properties": {
@@ -643,6 +1261,84 @@
         ],
         "title": "LineOut"
       },
+      "Locator": {
+        "properties": {
+          "row_index": {
+            "type": "integer",
+            "title": "Row Index"
+          },
+          "cell_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Index"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "row": {
+            "type": "integer",
+            "title": "Row"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          }
+        },
+        "type": "object",
+        "required": [
+          "row_index",
+          "cell_index",
+          "sheet",
+          "ref",
+          "page",
+          "row",
+          "column"
+        ],
+        "title": "Locator"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -704,6 +1400,52 @@
         ],
         "title": "PositionOut"
       },
+      "QualityRating": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "rating"
+        ],
+        "title": "QualityRating"
+      },
+      "QuoteAdded": {
+        "properties": {
+          "quote_id": {
+            "type": "integer",
+            "title": "Quote Id"
+          },
+          "supplier": {
+            "type": "string",
+            "title": "Supplier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quote_id",
+          "supplier"
+        ],
+        "title": "QuoteAdded"
+      },
       "ResultOut": {
         "properties": {
           "quote_id": {
@@ -713,6 +1455,10 @@
           "supplier": {
             "type": "string",
             "title": "Supplier"
+          },
+          "suspicious": {
+            "type": "boolean",
+            "title": "Suspicious"
           },
           "status": {
             "$ref": "#/components/schemas/Status"
@@ -833,6 +1579,7 @@
         "required": [
           "quote_id",
           "supplier",
+          "suspicious",
           "status",
           "rank",
           "score",
@@ -848,6 +1595,82 @@
         ],
         "title": "ResultOut"
       },
+      "ReviewOut": {
+        "properties": {
+          "tender_id": {
+            "type": "integer",
+            "title": "Tender Id"
+          },
+          "quote_id": {
+            "type": "integer",
+            "title": "Quote Id"
+          },
+          "supplier": {
+            "type": "string",
+            "title": "Supplier"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "quality_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Rating"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentOut"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldOut"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/SlotOut"
+            },
+            "type": "array",
+            "title": "Slots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tender_id",
+          "quote_id",
+          "supplier",
+          "version",
+          "quality_rating",
+          "status",
+          "reasons",
+          "documents",
+          "fields",
+          "slots"
+        ],
+        "title": "ReviewOut"
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -856,6 +1679,50 @@
           "admin"
         ],
         "title": "Role"
+      },
+      "Row": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "sheet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/Cell"
+            },
+            "type": "array",
+            "title": "Cells"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "cells"
+        ],
+        "title": "Row",
+        "description": "A spreadsheet or CSV row, or one line of a PDF page."
       },
       "SessionOut": {
         "properties": {
@@ -900,6 +1767,37 @@
           "knockout"
         ],
         "title": "SettingsUpdate"
+      },
+      "SlotOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "position"
+        ],
+        "title": "SlotOut",
+        "description": "A field that has no value yet and may be added by hand."
       },
       "Status": {
         "type": "string",
@@ -980,13 +1878,35 @@
               }
             ],
             "title": "Received On"
+          },
+          "quality_rating": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Rating"
+          },
+          "open_values": {
+            "type": "integer",
+            "title": "Open Values"
+          },
+          "suspicious": {
+            "type": "boolean",
+            "title": "Suspicious"
           }
         },
         "type": "object",
         "required": [
           "id",
           "supplier",
-          "received_on"
+          "received_on",
+          "quality_rating",
+          "open_values",
+          "suspicious"
         ],
         "title": "SupplierQuoteOut"
       },
@@ -1038,6 +1958,14 @@
             },
             "type": "array",
             "title": "Quotes"
+          },
+          "sample_quotes_waiting": {
+            "type": "integer",
+            "title": "Sample Quotes Waiting"
+          },
+          "uploads_allowed": {
+            "type": "boolean",
+            "title": "Uploads Allowed"
           }
         },
         "type": "object",
@@ -1051,7 +1979,9 @@
           "knockout",
           "positions",
           "fx_rates",
-          "quotes"
+          "quotes",
+          "sample_quotes_waiting",
+          "uploads_allowed"
         ],
         "title": "TenderOut"
       },

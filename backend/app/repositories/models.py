@@ -1,7 +1,16 @@
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    ForeignKey,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.roles import Role
@@ -137,6 +146,9 @@ class Quote(Base):
     values: Mapped[list["FieldValue"]] = relationship(
         cascade="all, delete-orphan", order_by="FieldValue.id", lazy="selectin"
     )
+    documents: Mapped[list["Document"]] = relationship(
+        cascade="all, delete-orphan", order_by="Document.id", lazy="selectin"
+    )
 
 
 class FieldValue(Base):
@@ -163,3 +175,60 @@ class FieldValue(Base):
     origin: Mapped[str] = mapped_column(String(20))
     status: Mapped[str] = mapped_column(String(20))
     review_reason: Mapped[str | None] = mapped_column(String(40))
+    # Evidence: where the value was read, and what the text says there.
+    document_id: Mapped[int | None] = mapped_column(
+        ForeignKey("document.id", ondelete="SET NULL", name="fk_field_value_document")
+    )
+    locator: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    raw_text: Mapped[str | None] = mapped_column(Text)
+    candidates: Mapped[list[str] | None] = mapped_column(JSON)
+    # Kept when a person changes a value.
+    original_value: Mapped[str | None] = mapped_column(Text)
+    correction_reason: Mapped[str | None] = mapped_column(Text)
+    corrected_by_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user.id", name="fk_field_value_corrected_by")
+    )
+
+
+class Document(Base):
+    __tablename__ = "document"
+    __table_args__ = (CheckConstraint("kind IN ('pdf', 'xlsx', 'csv')", name="ck_document_kind"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quote_id: Mapped[int] = mapped_column(ForeignKey("quote.id", ondelete="CASCADE"), index=True)
+    filename: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(10))
+    sha256: Mapped[str] = mapped_column(String(64))
+    size: Mapped[int]
+    # Kept in the database: one file to back up, and no paths built from user input.
+    content: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    parsed: Mapped[dict[str, Any]] = mapped_column(JSON)
+    flags: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    uploaded_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+    runs: Mapped[list["ExtractionRun"]] = relationship(cascade="all, delete-orphan")
+
+
+class ExtractionRun(Base):
+    __tablename__ = "extraction_run"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(
+        ForeignKey("document.id", ondelete="CASCADE"), index=True
+    )
+    mode: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str | None] = mapped_column(String(100))
+    hardware: Mapped[str | None] = mapped_column(String(200))
+    duration_ms: Mapped[int]
+    raw_result: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+
+
+class Contributor(Base):
+    """Who shaped a tender. Needed for the four-eyes rule."""
+
+    __tablename__ = "contributor"
+
+    tender_id: Mapped[int] = mapped_column(
+        ForeignKey("tender.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), primary_key=True)
