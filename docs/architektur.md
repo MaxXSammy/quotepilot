@@ -106,7 +106,8 @@ flowchart LR
 | Uploads | Endung und Dateikopf, Größenlimit, Limit für entpackte XLSX-Größe, Parser im eigenen Prozess mit Zeitlimit, keine Makros oder Formeln ausführen; der Dateiname wird nie als Pfad benutzt |
 | Export | Textzellen mit `= + - @`, Tab oder Zeilenumbruch am Anfang werden entschärft |
 | Login | Rate-Limit je Konto und IP (im Arbeitsspeicher, reicht für eine Instanz) |
-| Demo | `DEMO_MODE`: Ein-Klick-Logins, Upload-Route abgeschaltet, regelmäßiger Reset |
+| Demo | `QP_DEMO_MODE`: Ein-Klick-Logins, Upload-Route abgeschaltet. `QP_DEMO_RESET_HOURS`: frische Datenbank wird nebenher gebaut und in einem Schritt über die laufende kopiert |
+| Anfragegröße | 128 KB, Uploads 5 MB, geprüft vor dem Verarbeiten |
 
 **Rechenstand:** Vergleich, eingefrorener Stand und Exporte benutzen dieselben Modelle (`services/results.py`, `services/snapshots.py`) und können so nicht auseinanderlaufen.
 
@@ -127,7 +128,7 @@ Vorbereitet durch: Zugriff nur über Repositories, Migrationen mit Alembic. Beim
 ## 7. Betrieb
 
 - **Lokal:** Docker Compose mit einem Dienst und einem Volume. Ollama läuft auf dem Rechner selbst und wird über `host.docker.internal` erreicht.
-- **Demo:** derselbe Container im Offline-Modus mit gespeicherten Ollama-Ergebnissen. Der Hoster wird erst nach Prüfung der dann aktuellen Angebote vorgeschlagen. Die Architektur verträgt flüchtigen Speicher, weil die Beispieldaten beim Start neu geladen werden.
+- **Demo:** derselbe Container im Offline-Modus mit gespeicherten Ollama-Ergebnissen. Gehostet auf dem Gratis-Tarif von Render ([render.yaml](../render.yaml), Stand 03.12.2026: 512 MB, Ruhezustand nach 15 Minuten, etwa eine Minute zum Aufwachen, flüchtiger Speicher). Flüchtiger Speicher ist unkritisch, weil die Beispieldaten beim Start neu geladen werden.
 - **Entwicklungsrechner:** i7-12700, 32 GB RAM, RTX 3060 Ti (8 GB). Vorhandene Ollama-Modelle: `qwen2.5:7b`, `llama3.1`, `qwen2.5vl:7b`. Die Modellwahl am Entwicklungssatz steht im README.
 
 ## 8. Entscheidungen

@@ -1,0 +1,17 @@
+# Public demo on Render's free plan. Only invented sample data, no secrets.
+services:
+  - type: web
+    name: quotepilot-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    # Deploy only what passed the CI.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: QP_DEMO_MODE
+        value: "true"
+      - key: QP_DEMO_RESET_HOURS
+        value: "6"

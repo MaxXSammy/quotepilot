@@ -45,6 +45,8 @@ class SessionOut(BaseModel):
 
 class AppConfig(BaseModel):
     demo_mode: bool
+    # 0: the demo data is not reset on a schedule.
+    demo_reset_hours: int
     extraction_mode: Literal["offline", "ollama"]
     # Only named in Ollama mode.
     model: str | None

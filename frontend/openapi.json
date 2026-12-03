@@ -1046,6 +1046,10 @@
             "type": "boolean",
             "title": "Demo Mode"
           },
+          "demo_reset_hours": {
+            "type": "integer",
+            "title": "Demo Reset Hours"
+          },
           "extraction_mode": {
             "type": "string",
             "enum": [
@@ -1069,6 +1073,7 @@
         "type": "object",
         "required": [
           "demo_mode",
+          "demo_reset_hours",
           "extraction_mode",
           "model"
         ],

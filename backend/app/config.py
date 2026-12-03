@@ -2,8 +2,9 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import make_url
 
 
 class Settings(BaseSettings):
@@ -14,6 +15,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///data/quotepilot.db"
     # Enables password-less one-click logins. Never enable it with real data.
     demo_mode: bool = False
+    # Replace the whole database with fresh sample data at start and then every n hours.
+    # 0 switches it off. Only possible in demo mode.
+    demo_reset_hours: int = Field(default=0, ge=0, le=168)
     cookie_secure: bool = True
     session_hours: int = 8
     login_attempts_per_account: int = 5
@@ -38,3 +42,14 @@ class Settings(BaseSettings):
         if parts.scheme != "http" or parts.hostname not in local or parts.username:
             raise ValueError("ollama_url must be a local http address")
         return url
+
+    @model_validator(mode="after")
+    def reset_only_the_demo(self) -> "Settings":
+        """The reset deletes everything, so it must never meet real data by accident."""
+        if self.demo_reset_hours:
+            url = make_url(self.database_url)
+            if not self.demo_mode:
+                raise ValueError("demo_reset_hours needs demo_mode")
+            if url.get_backend_name() != "sqlite" or url.database in (None, "", ":memory:"):
+                raise ValueError("demo_reset_hours needs a SQLite database file")
+        return self

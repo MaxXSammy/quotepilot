@@ -41,6 +41,8 @@ export function LoginPage() {
             <h2 className="font-semibold">Demo: Ein-Klick-Login</h2>
             <p className="mb-3 text-sm text-slate-600">
               Alle Personen und Daten sind frei erfunden.
+              {config.data.demo_reset_hours > 0 &&
+                ` Die Demo wird alle ${config.data.demo_reset_hours} Stunden zurückgesetzt; danach bitte neu anmelden.`}
             </p>
             <div className="flex flex-wrap gap-2">
               {PERSONAS.map(({ persona, label }) => (

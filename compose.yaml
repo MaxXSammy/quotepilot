@@ -6,6 +6,8 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       QP_DEMO_MODE: ${QP_DEMO_MODE:-false}
+      # Demo mode only: replace all data every n hours. 0 = never.
+      QP_DEMO_RESET_HOURS: ${QP_DEMO_RESET_HOURS:-0}
       QP_EXTRACTION_MODE: ${QP_EXTRACTION_MODE:-offline}
       # Ollama runs on this computer, not in the container.
       QP_OLLAMA_URL: ${QP_OLLAMA_URL:-http://host.docker.internal:11434}
