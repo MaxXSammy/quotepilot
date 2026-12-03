@@ -6,6 +6,7 @@ import { ApprovalPage } from "./pages/ApprovalPage";
 import { ComparisonPage } from "./pages/ComparisonPage";
 import { LogPage } from "./pages/LogPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NewTenderPage } from "./pages/NewTenderPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { TenderPage } from "./pages/TenderPage";
@@ -37,6 +38,7 @@ export function App() {
       <Route element={<Layout session={session.data} />}>
         <Route path="/" element={<OverviewPage session={session.data} />} />
         <Route path="/ausschreibung" element={<TenderPage session={session.data} />} />
+        <Route path="/ausschreibung/neu" element={<NewTenderPage session={session.data} />} />
         <Route path="/pruefen" element={<ReviewPage session={session.data} />} />
         <Route path="/vergleich" element={<ComparisonPage session={session.data} />} />
         <Route path="/freigabe" element={<ApprovalPage session={session.data} />} />

@@ -44,6 +44,12 @@ Die Beispiel-Ausschreibung lädt der Demo-Modus selbst. Ohne ihn:
 docker compose exec quotepilot python -m app.cli load-sample-data
 ```
 
+## Eigene Ausschreibung
+
+Ohne Demo-Modus legt der Einkauf unter "Ausschreibung" mit "Neue Ausschreibung" Titel, Positionen, Gewichte, K.-o.-Kriterien und bei Bedarf Wechselkurse an und lädt dort die Angebote hoch. Wer anlegt, hat mitgewirkt und darf nicht freigeben. Die Regeln ohne KI sind auf die Beispieldokumente zugeschnitten; bei eigenen Dateien sind mehr Werte von Hand zu ergänzen.
+
+Unter "Vergleich" lassen sich mit "Gewichte ausprobieren" andere Gewichte ansehen, auch in der Demo. Gerechnet wird im Backend; gespeichert und protokolliert wird erst mit "Übernehmen".
+
 ## So wird gelesen
 
 1. Die Datei wird geprüft (Endung und Dateikopf, höchstens 5 MB) und in einem eigenen Prozess mit Zeitlimit ausgelesen. Makros und Formeln werden nicht ausgeführt.
@@ -170,7 +176,7 @@ Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann 
 - Die Erkennung verdächtiger Inhalte ist eine Warnung mit wenigen Mustern, kein Schutzfilter.
 - Eingescannte PDFs ohne Textebene werden nicht gelesen (kein OCR). Je Lieferant gibt es ein Angebot.
 - Fehlt in einem Angebot eine ganze Staffel, lässt sie sich nicht von Hand anlegen.
-- Eigene Ausschreibungen anlegen geht noch nicht.
+- Eigene Ausschreibungen lassen sich anlegen, aber danach weder ändern (außer Bewertung) noch löschen. In der öffentlichen Demo ist das Anlegen abgeschaltet.
 - Preise sind Nettopreise ohne Zölle. Wechselkurse sind je Ausschreibung fest hinterlegt.
 - Das Protokoll erfasst Änderungen an Ausschreibungen, Angeboten, Werten und Entscheidungen, aber keine Anmeldungen und keine Benutzerverwaltung. Wer Zugriff auf die Datenbankdatei hat, kann die Schutz-Trigger entfernen.
 - Je Ausschreibung gibt es eine Entscheidung. Eine freigegebene Entscheidung ist endgültig; eine Vergabe auf mehrere Lieferanten gibt es nicht.

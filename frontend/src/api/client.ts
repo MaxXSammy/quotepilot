@@ -10,6 +10,8 @@ export type Tender = components["schemas"]["TenderOut"];
 export type Comparison = components["schemas"]["ComparisonOut"];
 export type QuoteResult = components["schemas"]["ResultOut"];
 export type SettingsUpdate = components["schemas"]["SettingsUpdate"];
+export type TenderCreate = components["schemas"]["TenderCreate"];
+export type Weights = components["schemas"]["Weights"];
 export type Review = components["schemas"]["ReviewOut"];
 export type Field = components["schemas"]["FieldOut"];
 export type Slot = components["schemas"]["SlotOut"];
@@ -88,7 +90,12 @@ export const api = {
   users: () => request<User[]>("/users"),
   tenders: () => request<TenderSummary[]>("/tenders"),
   tender: (id: number) => request<Tender>(`/tenders/${id}`),
-  comparison: (id: number) => request<Comparison>(`/tenders/${id}/comparison`),
+  comparison: (id: number, preview?: Weights) =>
+    request<Comparison>(
+      `/tenders/${id}/comparison${preview ? `?${new URLSearchParams(Object.entries(preview).map(([key, value]) => [key, String(value)]))}` : ""}`,
+    ),
+  createTender: (body: TenderCreate, csrfToken: string) =>
+    request<Tender>("/tenders", { method: "POST", body, csrfToken }),
   updateSettings: (id: number, body: SettingsUpdate, csrfToken: string) =>
     request<Tender>(`/tenders/${id}/settings`, { method: "PUT", body, csrfToken }),
   review: (tender: number, quote: number) =>

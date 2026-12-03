@@ -8,6 +8,22 @@ async function loginAs(page: Page, role: "Einkäufer" | "Freigeber") {
 
 const nextStep = (page: Page) => page.getByRole("complementary", { name: "Nächster Schritt" });
 
+// Runs first: it changes nothing, so the flow below starts from the sample data.
+test("weights can be tried out without being saved", async ({ page }) => {
+  await loginAs(page, "Einkäufer");
+  await page.goto("/vergleich");
+  const first = page.getByRole("region", { name: "Empfehlung" });
+  await expect(first).toContainText("Alpentec AG");
+
+  await page.getByText("Gewichte ausprobieren").click();
+  await page.getByRole("slider", { name: "Gewicht Gesamtkosten" }).fill("100");
+  await expect(first).toContainText("Veltrin Metall GmbH");
+  await expect(page.getByText("Vorschau, nicht gespeichert.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await expect(first).toContainText("Alpentec AG");
+});
+
 test("a visitor reaches an approval by following the next step", async ({ page }) => {
   await loginAs(page, "Einkäufer");
 

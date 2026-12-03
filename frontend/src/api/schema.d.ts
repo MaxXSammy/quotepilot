@@ -133,7 +133,8 @@ export interface paths {
         /** List Tenders */
         get: operations["list_tenders_api_tenders_get"];
         put?: never;
-        post?: never;
+        /** Create Tender */
+        post: operations["create_tender_api_tenders_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -767,6 +768,30 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** NewPosition */
+        NewPosition: {
+            /** Article */
+            article: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+        };
+        /** NewRate */
+        NewRate: {
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "CHF" | "USD" | "GBP";
+            /** Rate */
+            rate: number | string;
+            /**
+             * Rate Date
+             * Format: date
+             */
+            rate_date: string;
+        };
         /**
          * Persona
          * @enum {string}
@@ -1009,6 +1034,19 @@ export interface components {
             open_values: number;
             /** Suspicious */
             suspicious: boolean;
+        };
+        /** TenderCreate */
+        TenderCreate: {
+            /** Title */
+            title: string;
+            /** Skonto Enabled */
+            skonto_enabled: boolean;
+            weights: components["schemas"]["Weights"];
+            knockout: components["schemas"]["Knockout"];
+            /** Positions */
+            positions: components["schemas"]["NewPosition"][];
+            /** Fx Rates */
+            fx_rates: components["schemas"]["NewRate"][];
         };
         /** TenderOut */
         TenderOut: {
@@ -1307,6 +1345,39 @@ export interface operations {
             };
         };
     };
+    create_tender_api_tenders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_tender_api_tenders__tender_id__get: {
         parameters: {
             query?: never;
@@ -1375,7 +1446,12 @@ export interface operations {
     };
     get_comparison_api_tenders__tender_id__comparison_get: {
         parameters: {
-            query?: never;
+            query?: {
+                price?: number | null;
+                lead_time?: number | null;
+                payment?: number | null;
+                quality?: number | null;
+            };
             header?: never;
             path: {
                 tender_id: number;

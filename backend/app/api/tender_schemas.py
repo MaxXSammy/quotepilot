@@ -1,6 +1,8 @@
 from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from app.domain.scoring import Status
 from app.domain.workflow import LOCKING, State
@@ -26,6 +28,56 @@ class SettingsUpdate(BaseModel):
     skonto_enabled: bool
     weights: Weights
     knockout: Knockout
+
+
+# One line of text without control characters.
+def _line(shortest: int, longest: int) -> StringConstraints:
+    return StringConstraints(
+        strip_whitespace=True, min_length=shortest, max_length=longest, pattern=r"^[^\x00-\x1f]*$"
+    )
+
+
+class NewPosition(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    article: Annotated[str, _line(2, 200)]
+    quantity: int = Field(ge=1, le=1_000_000_000)
+    unit: Annotated[str, _line(1, 20)]
+
+
+class NewRate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    currency: Literal["CHF", "USD", "GBP"]
+    # Foreign units for one EUR.
+    rate: Decimal = Field(gt=0, le=1_000_000, max_digits=13, decimal_places=6)
+    rate_date: date
+
+
+class TenderCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: Annotated[str, _line(3, 200)]
+    skonto_enabled: bool
+    weights: Weights
+    knockout: Knockout
+    positions: list[NewPosition] = Field(min_length=1, max_length=50)
+    fx_rates: list[NewRate] = Field(max_length=3)
+
+    @field_validator("positions")
+    @classmethod
+    def distinct_articles(cls, positions: list[NewPosition]) -> list[NewPosition]:
+        # The readers assign prices by article name.
+        if len({p.article.casefold() for p in positions}) != len(positions):
+            raise ValueError("every article may appear only once")
+        return positions
+
+    @field_validator("fx_rates")
+    @classmethod
+    def distinct_currencies(cls, rates: list[NewRate]) -> list[NewRate]:
+        if len({r.currency for r in rates}) != len(rates):
+            raise ValueError("every currency may appear only once")
+        return rates
 
 
 class TenderSummary(BaseModel):

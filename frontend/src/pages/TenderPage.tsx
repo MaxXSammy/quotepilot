@@ -8,13 +8,8 @@ import { LockNotice } from "../components/LockNotice";
 import { CurrentTender } from "../components/TenderScope";
 import { Card, input, PageHeader, primaryButton, secondaryButton } from "../components/ui";
 import { count, day, price } from "../format";
-
-const WEIGHTS = [
-  ["price", "Gesamtkosten"],
-  ["lead_time", "Lieferzeit"],
-  ["payment", "Zahlungsziel"],
-  ["quality", "Qualität"],
-] as const;
+import { WEIGHTS } from "../labels";
+import { NewTenderLink } from "../components/NewTenderLink";
 
 const optional = (text: string) => (text.trim() === "" ? null : Number(text));
 
@@ -164,6 +159,7 @@ function TenderView({ id, session }: { id: number; session: Session }) {
           Nur Lesezugriff: Werte ändert nur der Einkauf.
         </p>
       )}
+      <NewTenderLink session={session} />
       {data.locked && <LockNotice tender={id} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

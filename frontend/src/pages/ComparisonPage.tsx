@@ -1,14 +1,19 @@
-import { api, type Session } from "../api/client";
-import { useComparison } from "../api/queries";
+import { useState } from "react";
+import { api, type Session, type Weights } from "../api/client";
+import { useComparison, useWeightPreview } from "../api/queries";
 import { Calculation, NotRanked, notesFor, Ranking, Recommendation } from "../components/results";
 import { Empty, ErrorState, Loading } from "../components/states";
 import { CurrentTender } from "../components/TenderScope";
 import { Card, Folded, PageHeader, secondaryButton } from "../components/ui";
+import { WeightLab } from "../components/WeightLab";
 
-function ComparisonView({ id }: { id: number }) {
+function ComparisonView({ id, session }: { id: number; session: Session }) {
   const comparison = useComparison(id);
-  const data = comparison.data;
-  if (!data) {
+  const [trial, setTrial] = useState<Weights | null>(null);
+  const preview = useWeightPreview(id, trial);
+  const stored = comparison.data;
+  const data = (trial && preview.data) || stored;
+  if (!stored || !data) {
     return (
       <>
         <PageHeader title="Vergleich" />
@@ -36,6 +41,14 @@ function ComparisonView({ id }: { id: number }) {
         subtitle={`${data.title} · Gesamtkosten in Euro, ${data.skonto_enabled ? "mit" : "ohne"} Skonto`}
       />
       <div className="space-y-4">
+        <WeightLab
+          tender={id}
+          session={session}
+          stored={stored.weights}
+          trial={trial}
+          onTrial={setTrial}
+          error={trial && preview.isError ? preview.error.message : null}
+        />
         <Recommendation results={ranked} />
         <Card>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -76,7 +89,7 @@ function ComparisonView({ id }: { id: number }) {
 export function ComparisonPage({ session }: { session: Session }) {
   return (
     <CurrentTender session={session} title="Vergleich">
-      {(id) => <ComparisonView id={id} />}
+      {(id) => <ComparisonView id={id} session={session} />}
     </CurrentTender>
   );
 }
