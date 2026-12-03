@@ -1,0 +1,13 @@
+services:
+  quotepilot:
+    build: .
+    # Reachable from this computer only.
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      QP_DEMO_MODE: ${QP_DEMO_MODE:-false}
+    volumes:
+      - data:/data
+
+volumes:
+  data:
