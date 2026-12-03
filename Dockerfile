@@ -8,11 +8,13 @@ RUN npm run build
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     QP_DATABASE_URL=sqlite:////data/quotepilot.db \
-    QP_STATIC_DIR=/srv/static
+    QP_STATIC_DIR=/srv/static \
+    QP_SAMPLE_DATA_DIR=/srv/sampledata
 WORKDIR /srv
 COPY backend/pyproject.toml backend/constraints.txt backend/alembic.ini ./
 COPY backend/app ./app
 COPY backend/migrations ./migrations
+COPY sampledata ./sampledata
 RUN pip install --no-cache-dir -c constraints.txt . \
     && useradd --system --uid 10001 app \
     && mkdir /data && chown app /data

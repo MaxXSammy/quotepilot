@@ -4,12 +4,13 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from sqlalchemy.orm import Session
 
-from app.api import auth, system, users
+from app.api import auth, system, tenders, users
 from app.api.frontend import serve_frontend
 from app.api.middleware import protect
 from app.config import Settings
 from app.repositories.database import make_engine
 from app.security.rate_limit import SlidingWindowLimiter
+from app.services import sample_data
 from app.services.demo import ensure_demo_users
 
 
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.demo_mode:
             with Session(app.state.engine) as db:
                 ensure_demo_users(db)
+                sample_data.load(db, settings.sample_data_dir)
         yield
         app.state.engine.dispose()
 
@@ -39,7 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.middleware("http")(protect)
 
     api = APIRouter(prefix="/api")
-    for router in (system.router, auth.router, users.router):
+    for router in (system.router, auth.router, users.router, tenders.router):
         api.include_router(router)
     app.include_router(api)
 

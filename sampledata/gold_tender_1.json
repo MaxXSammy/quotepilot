@@ -1,0 +1,20 @@
+{
+  "note": "Erwartete Ergebnisse, in Etappe 0 unabhängig vom Anwendungscode mit einem eigenen Skript berechnet.",
+  "ranking": [
+    { "supplier": "Alpentec AG", "status": "ranked", "score": "97.25", "total_eur": "8347.34", "without_skonto": "8347.34" },
+    { "supplier": "Nordwerk Komponenten GmbH", "status": "ranked", "score": "85.83", "total_eur": "8264.06", "without_skonto": "8427.00" },
+    { "supplier": "Veltrin Metall GmbH", "status": "ranked", "score": "82.67", "total_eur": "7965.15", "without_skonto": "8211.50" },
+    { "supplier": "Kastor Teile KG", "status": "needs_review", "score": null, "total_eur": null, "without_skonto": null },
+    { "supplier": "Brightforge Ltd.", "status": "excluded", "score": null, "total_eur": "7283.00", "without_skonto": "7283.00" }
+  ],
+  "with_kastor_freight_420": {
+    "total_eur": "7685.23",
+    "without_skonto": "7833.50",
+    "scores": {
+      "Alpentec AG": "95.24",
+      "Kastor Teile KG": "86.67",
+      "Nordwerk Komponenten GmbH": "83.80",
+      "Veltrin Metall GmbH": "80.56"
+    }
+  }
+}

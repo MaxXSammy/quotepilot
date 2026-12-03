@@ -17,3 +17,4 @@ class Settings(BaseSettings):
     login_attempts_per_ip: int = 20
     login_window_seconds: int = 900
     static_dir: Path | None = None
+    sample_data_dir: Path = Path(__file__).resolve().parents[2] / "sampledata"
