@@ -17,3 +17,6 @@ graphify-out/
 # Local assistant tooling (absolute paths, per machine)
 .claude/
 CLAUDE.md
+
+# Local notes, never published
+private/
