@@ -9,7 +9,7 @@ services:
       QP_EXTRACTION_MODE: ${QP_EXTRACTION_MODE:-offline}
       # Ollama runs on this computer, not in the container.
       QP_OLLAMA_URL: ${QP_OLLAMA_URL:-http://host.docker.internal:11434}
-      QP_OLLAMA_MODEL: ${QP_OLLAMA_MODEL:-qwen2.5:7b}
+      QP_OLLAMA_MODEL: ${QP_OLLAMA_MODEL:-llama3.1:latest}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:

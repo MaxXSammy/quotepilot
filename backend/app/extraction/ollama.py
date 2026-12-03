@@ -12,9 +12,9 @@ import json
 import urllib.request
 from collections.abc import Sequence
 from decimal import Decimal, InvalidOperation
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, WithJsonSchema
 
 from app.extraction import numbers
 from app.extraction.model import ParsedDocument, Proposal, Row
@@ -38,18 +38,26 @@ TermName = Literal[
 ]
 
 
+# A value as the model wrote it. The schema must allow plain numbers: forced into text,
+# the constrained output of qwen2.5 garbled digits ("./14" for 14).
+Stated = Annotated[
+    str | None,
+    WithJsonSchema({"anyOf": [{"type": "number"}, {"type": "string"}, {"type": "null"}]}),
+]
+
+
 class _Term(BaseModel):
     field: TermName
-    value: str | None
+    value: Stated
     line: int
 
 
 class _Price(BaseModel):
     position: int
-    price: str | None
-    price_unit: str | None
-    from_quantity: str | None
-    minimum_order_quantity: str | None
+    price: Stated
+    price_unit: Stated
+    from_quantity: Stated
+    minimum_order_quantity: Stated
     line: int
 
 
@@ -159,8 +167,10 @@ def ask(
         timeout,
     )
     try:
-        return Reply.model_validate_json(answer["message"]["content"])
-    except (KeyError, TypeError, ValidationError) as error:
+        # Numbers keep the digits the model wrote; they never become floats.
+        content = json.loads(answer["message"]["content"], parse_float=str, parse_int=str)
+        return Reply.model_validate(content)
+    except (KeyError, TypeError, ValueError, ValidationError) as error:
         raise ExtractionFailed("Die Antwort des Modells passt nicht zum Format.") from error
 
 

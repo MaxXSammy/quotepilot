@@ -260,7 +260,7 @@ def local_ai(make_client: Callable[..., TestClient], standin: Standin) -> TestCl
 def test_the_running_mode_is_announced(local_ai: TestClient) -> None:
     config = local_ai.get("/api/config").json()
 
-    assert (config["extraction_mode"], config["model"]) == ("ollama", "qwen2.5:7b")
+    assert (config["extraction_mode"], config["model"]) == ("ollama", "llama3.1:latest")
 
 
 def test_a_new_quote_is_read_by_the_model(local_ai: TestClient, standin: Standin) -> None:
@@ -272,7 +272,7 @@ def test_a_new_quote_is_read_by_the_model(local_ai: TestClient, standin: Standin
 
     current = local_ai.get(f"/api/tenders/2/quotes/{added['quote_id']}").json()
     reading = current["documents"][0]["reading"]
-    assert (reading["mode"], reading["model"]) == ("ollama", "qwen2.5:7b")
+    assert (reading["mode"], reading["model"]) == ("ollama", "llama3.1:latest")
     assert {f["origin"] for f in current["fields"]} == {"ollama"}
     assert len(standin.requests) == 1
 
@@ -305,6 +305,14 @@ def test_a_change_made_while_the_model_reads_wins(local_ai: TestClient, standin:
 
     assert response.status_code == 409
     assert local_ai.get("/api/tenders/2").json()["quotes"] == before["quotes"]
+
+
+def test_numbers_arrive_with_the_digits_the_model_wrote(standin: Standin) -> None:
+    standin.content = '{"terms": [{"field": "freight_amount", "value": 350.10, "line": 0}],' + (
+        ' "prices": []}'
+    )
+
+    assert ask(standin.url).terms[0].value == "350.10"
 
 
 # --- recorded runs ----------------------------------------------------------------------

@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # "ollama" reads new quotes with a local model instead of the rules.
     extraction_mode: Literal["offline", "ollama"] = "offline"
     ollama_url: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen2.5:7b"
+    ollama_model: str = "llama3.1:latest"
     ollama_timeout_seconds: int = 180
     sample_data_dir: Path = Path(__file__).resolve().parents[2] / "sampledata"
 
