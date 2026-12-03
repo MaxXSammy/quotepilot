@@ -1,6 +1,6 @@
 # QuotePilot: Architektur
 
-Stand: 03.12.2026, Etappe 0.
+Stand: 03.12.2026, Etappe 3.
 
 ## 1. Überblick
 
@@ -15,7 +15,6 @@ flowchart LR
     S --> E[Export<br/>PDF, Excel, E-Mail-Text]
   end
   R --> DB[(SQLite)]
-  R --> F[Dateiablage]
   X -.nur lokal, optional.-> O[Ollama]
 ```
 
@@ -86,6 +85,10 @@ flowchart LR
 - **Grenze:** Die Belegprüfung zeigt, dass ein Wert im Dokument steht, nicht, dass er richtig gemeint ist. Deshalb bleibt die Prüfung durch den Menschen Teil des Ablaufs.
 - **Grenze:** Die Offline-Regeln sind auf die Layouts der Beispieldaten ausgelegt. Das gehört ins README.
 
+**Ablage der Dokumente:** Datei, ausgelesener Text und Warnungen liegen in der Datenbank (Tabelle `document`), nicht im Dateisystem. Damit gibt es keine Pfade aus Nutzereingaben, ein Volume und eine Sicherung. Der Preis: Die Datenbank wächst mit den Dateien; bei großen Mengen gehört das in einen Objektspeicher.
+
+**Upload:** Die Datei kommt als Rohdaten (`application/octet-stream`), Lieferant und Dateiname als Parameter. Das Größenlimit greift schon beim Lesen, und eine zusätzliche Abhängigkeit für Formulardaten entfällt.
+
 ## 5. Sicherheit
 
 | Thema | Umsetzung |
@@ -95,7 +98,7 @@ flowchart LR
 | Rechte | zentrale Abhängigkeit je Route, Statusübergänge nur über `domain/workflow.py` |
 | Vier Augen | Mitwirkende werden je Ausschreibung geführt; Freigabe durch sie wird abgelehnt |
 | Audit | keine Änderungs-Route, zusätzlich Datenbank-Trigger gegen UPDATE und DELETE |
-| Uploads | Endung und Dateikopf, Größenlimit, Limit für entpackte XLSX-Größe, Zeitlimit, zufällige Dateinamen, keine Makros oder Formeln ausführen |
+| Uploads | Endung und Dateikopf, Größenlimit, Limit für entpackte XLSX-Größe, Parser im eigenen Prozess mit Zeitlimit, keine Makros oder Formeln ausführen; der Dateiname wird nie als Pfad benutzt |
 | Export | Textzellen mit `= + - @`, Tab oder Zeilenumbruch am Anfang werden entschärft |
 | Login | Rate-Limit je Konto und IP (im Arbeitsspeicher, reicht für eine Instanz) |
 | Demo | `DEMO_MODE`: Ein-Klick-Logins, Upload-Route abgeschaltet, regelmäßiger Reset |

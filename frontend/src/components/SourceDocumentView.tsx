@@ -17,15 +17,21 @@ export function SourceDocumentView({
   document: SourceDocument;
   marked: Locator | null;
 }) {
+  const box = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLTableRowElement>(null);
   const flagged = new Set(document.flags.map((flag) => flag.row));
 
+  // Scroll only inside the document box; the page itself must not jump.
   useEffect(() => {
-    target.current?.scrollIntoView?.({ block: "nearest" });
-  }, [marked]);
+    const [outer, row] = [box.current, target.current];
+    if (!outer || !row) return;
+    outer.scrollTop +=
+      row.getBoundingClientRect().top - outer.getBoundingClientRect().top - outer.clientHeight / 2;
+  }, [marked?.row_index]);
 
   return (
     <div
+      ref={box}
       className="max-h-[32rem] overflow-auto rounded-lg border border-slate-200"
       tabIndex={0}
       role="region"

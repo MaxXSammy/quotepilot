@@ -1,8 +1,8 @@
 # QuotePilot
 
-Angebotsvergleich im strategischen Einkauf. **In Entwicklung:** Bisher stehen Anmeldung mit Rollen sowie Gesamtkostenvergleich und Excel-Export für eine Beispiel-Ausschreibung mit erfundenen Daten (Etappe 2). Das Einlesen von Dokumenten, die Freigabe und die KI-Anbindung fehlen noch.
+Angebotsvergleich im strategischen Einkauf. **In Entwicklung (Etappe 3):** Anmeldung mit Rollen, Einlesen von Angeboten (PDF, XLSX, CSV) mit Regeln ohne KI, Belegprüfung, Prüfen und Korrigieren, Gesamtkostenvergleich und Excel-Export. Alle Beispieldaten sind erfunden. Freigabe, Audit-Log, KI-Anbindung und Evaluation fehlen noch.
 
-*English: work in progress. A tool for comparing supplier quotes (React, FastAPI, local Ollama only). So far: login with roles, total cost comparison and Excel export for one invented sample tender.*
+*English: work in progress. A tool for comparing supplier quotes (React, FastAPI, local Ollama only). So far: login with roles, reading PDF/XLSX/CSV quotes with rules (no AI yet), a check of every value against its source, review and correction, total cost comparison and Excel export, all on invented sample data.*
 
 ## Lokal starten (Docker)
 
@@ -25,6 +25,16 @@ Die Beispiel-Ausschreibung lädt der Demo-Modus selbst. Ohne ihn:
 ```powershell
 docker compose exec quotepilot python -m app.cli load-sample-data
 ```
+
+## So wird gelesen
+
+1. Die Datei wird geprüft (Endung und Dateikopf, höchstens 5 MB) und in einem eigenen Prozess mit Zeitlimit ausgelesen. Makros und Formeln werden nicht ausgeführt.
+2. Regeln schlagen Werte vor, jeweils mit Zitat und Fundstelle.
+3. Die Belegprüfung im Code vergleicht jeden Vorschlag mit der Fundstelle. Nicht belegt, nicht beziffert, widersprüchlich oder nur unsichtbar vorhanden heißt "Prüfung nötig". Es wird nicht geraten.
+4. Text, der wie eine Anweisung an eine KI aussieht oder unsichtbar ist, wird markiert.
+5. Der Einkauf bestätigt oder korrigiert in der Ansicht "Prüfen", immer mit Grund. Der ursprüngliche Wert bleibt erhalten.
+
+Ausprobieren im Demo-Modus: bei der Kastor Teile KG die Fracht ergänzen und den Vergleich ansehen, bei der zweiten Ausschreibung die Beispiel-Angebote einzeln laden. Die Dokumente entstehen mit `python sampledata/generate.py` aus den Faktendateien `sampledata/tender_*.json`.
 
 ## So wird gerechnet
 
@@ -71,10 +81,17 @@ Nach Änderungen an der API: `python scripts/export_openapi.py` (Backend), dann 
 
 ## Bekannte Grenzen
 
-- Es gibt nur die Beispiel-Ausschreibung. Eigene Ausschreibungen anlegen, Dokumente einlesen und Werte korrigieren geht noch nicht.
+- Die Offline-Regeln sind für die Layouts der erfundenen Beispieldokumente geschrieben. Dass sie dort alles finden, sagt nichts über fremde Angebote. Gemessen wird das erst in der Evaluation (Etappe 5).
+- Der zurückgelegte Prüfsatz in `eval/holdout` wurde von einem separaten KI-Agenten nur nach einer Formatbeschreibung erzeugt. Er wird bis zur Evaluation nicht geöffnet und nicht zum Abstimmen benutzt. Einschränkung: Ein Dateiname daraus ist beim Entwickeln in einer Git-Meldung sichtbar geworden, Inhalte nicht. Auch ist er so erfunden wie der Rest, also kein Ersatz für echte Angebote.
+- Die Belegprüfung zeigt, dass ein Wert an der Fundstelle steht, nicht, dass er richtig gemeint ist.
+- Die Erkennung verdächtiger Inhalte ist eine Warnung mit wenigen Mustern, kein Schutzfilter.
+- Eingescannte PDFs ohne Textebene werden nicht gelesen (kein OCR). Je Lieferant gibt es ein Angebot.
+- Fehlt in einem Angebot eine ganze Staffel, lässt sie sich nicht von Hand anlegen.
+- Eigene Ausschreibungen anlegen geht noch nicht.
 - Preise sind Nettopreise ohne Zölle. Wechselkurse sind je Ausschreibung fest hinterlegt.
-- Änderungen an Gewichten, K.-o.-Kriterien und Skonto werden noch nicht protokolliert (Audit-Log folgt).
-- In der Demo bleiben geänderte Einstellungen bestehen, bis die Datenbank neu angelegt wird. Einen automatischen Reset gibt es noch nicht.
+- Korrekturen speichern ursprünglichen Wert, Grund und Person. Ein vollständiges Audit-Log folgt in Etappe 4.
+- In der Demo bleiben Änderungen bestehen, bis die Datenbank neu angelegt wird. Einen automatischen Reset gibt es noch nicht.
+- Hochgeladene Dateien liegen in der Datenbank.
 - Das Login-Rate-Limit liegt im Arbeitsspeicher: Es gilt für eine Instanz und beginnt nach einem Neustart neu. Verteilte Versuche gegen ein Konto aus vielen Adressen bremst es nicht.
 - Das Sitzungs-Cookie ist als `Secure` markiert. Der Zugriff funktioniert über `localhost` oder HTTPS, nicht über eine IP-Adresse im Netz ohne HTTPS.
 
