@@ -1,12 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   api,
   ApiError,
   type Correction,
+  type Decision,
+  type DraftInput,
   type QualityRating,
   type Review,
   type Session,
   type SettingsUpdate,
+  type StepInput,
 } from "./client";
 
 const SESSION = ["session"] as const;
@@ -20,6 +23,13 @@ export const useTender = (id: number) =>
 export const useComparison = (id: number) =>
   useQuery({ queryKey: ["comparison", id], queryFn: () => api.comparison(id) });
 
+/** Whatever is derived from a tender has to be fetched again after a change. */
+function forget(client: QueryClient, tender: number) {
+  for (const key of ["decision", "emails", "log"]) {
+    client.removeQueries({ queryKey: [key, tender] });
+  }
+}
+
 export function useUpdateSettings(id: number, csrfToken: string) {
   const client = useQueryClient();
   return useMutation({
@@ -28,6 +38,7 @@ export function useUpdateSettings(id: number, csrfToken: string) {
       client.setQueryData(["tender", id], tender);
       // Settings change every result.
       client.removeQueries({ queryKey: ["comparison", id] });
+      forget(client, id);
       await client.invalidateQueries({ queryKey: ["tenders"] });
     },
   });
@@ -41,6 +52,7 @@ function useTenderChanged(tender: number) {
   const client = useQueryClient();
   return async () => {
     client.removeQueries({ queryKey: ["comparison", tender] });
+    forget(client, tender);
     await Promise.all([
       client.invalidateQueries({ queryKey: ["tender", tender] }),
       client.invalidateQueries({ queryKey: ["tenders"] }),
@@ -83,6 +95,36 @@ export function useUploadQuote(tender: number, csrfToken: string) {
     mutationFn: ({ supplier, file }: { supplier: string; file: File }) =>
       api.uploadQuote(tender, supplier, file, csrfToken),
     onSuccess: changed,
+  });
+}
+
+export const useDecision = (tender: number) =>
+  useQuery({ queryKey: ["decision", tender], queryFn: () => api.decision(tender) });
+export const useEmails = (tender: number) =>
+  useQuery({ queryKey: ["emails", tender], queryFn: () => api.emails(tender) });
+export const useLog = (tender: number) =>
+  useQuery({ queryKey: ["log", tender], queryFn: () => api.log(tender) });
+
+export type DecisionChange = { kind: "save"; body: DraftInput } | { kind: "step"; body: StepInput };
+
+export function useDecisionChange(tender: number, csrfToken: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (change: DecisionChange): Promise<Decision> =>
+      change.kind === "save"
+        ? api.saveDraft(tender, change.body, csrfToken)
+        : api.step(tender, change.body, csrfToken),
+    onSuccess: async (decision) => {
+      client.setQueryData(["decision", tender], decision);
+      // Locks, mails and the log all follow from the decision.
+      client.removeQueries({ queryKey: ["emails", tender] });
+      client.removeQueries({ queryKey: ["log", tender] });
+      client.removeQueries({ queryKey: ["review", tender] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ["tender", tender] }),
+        client.invalidateQueries({ queryKey: ["tenders"] }),
+      ]);
+    },
   });
 }
 

@@ -12,6 +12,7 @@ const summary: TenderSummary = {
   quote_count: 2,
   ranked_count: 1,
   open_checks: 1,
+  decision_status: null,
 };
 
 const tender: Tender = {
@@ -27,12 +28,15 @@ const tender: Tender = {
   quotes: [],
   sample_quotes_waiting: 0,
   uploads_allowed: true,
+  decision_status: null,
+  locked: false,
 };
 
 const ranked: QuoteResult = {
   quote_id: 1,
   supplier: "Erste AG",
   suspicious: false,
+  questions: [],
   status: "ranked",
   rank: 1,
   score: "97.25",

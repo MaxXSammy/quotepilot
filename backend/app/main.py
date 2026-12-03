@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from sqlalchemy.orm import Session
 
-from app.api import auth, review, system, tenders, users
+from app.api import auth, decisions, review, system, tenders, users
 from app.api.frontend import serve_frontend
 from app.api.middleware import protect
 from app.config import Settings
@@ -41,7 +41,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.middleware("http")(protect)
 
     api = APIRouter(prefix="/api")
-    for router in (system.router, auth.router, users.router, tenders.router, review.router):
+    for router in (
+        system.router,
+        auth.router,
+        users.router,
+        tenders.router,
+        review.router,
+        decisions.router,
+    ):
         api.include_router(router)
     app.include_router(api)
 

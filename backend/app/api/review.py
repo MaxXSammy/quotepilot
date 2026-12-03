@@ -9,11 +9,11 @@ from sqlalchemy.orm.exc import StaleDataError
 from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import get_db, get_settings, require_roles
+from app.api.errors import CONFLICT, LOCKED, NOT_FOUND
 from app.api.review_schemas import Correction, QualityRating, QuoteAdded, ReviewOut
 from app.config import Settings
 from app.domain.roles import Role
 from app.extraction.parsers import MAX_BYTES, DocumentError
-from app.repositories import tenders as repository
 from app.repositories import users
 from app.repositories.models import Quote, Tender, User
 from app.services import corrections, documents, sample_data, tenders
@@ -22,9 +22,6 @@ readers = Depends(require_roles(Role.BUYER, Role.APPROVER))
 buyer = require_roles(Role.BUYER)
 
 router = APIRouter(prefix="/tenders/{tender_id}", tags=["review"])
-
-NOT_FOUND = "Nicht gefunden."
-CONFLICT = "Die Ausschreibung wurde inzwischen geändert. Bitte neu laden."
 
 
 def _tender(db: Session, tender_id: int) -> Tender:
@@ -36,14 +33,17 @@ def _tender(db: Session, tender_id: int) -> Tender:
 
 def _store(db: Session, user: User, tender: Tender, add: Callable[[], Quote | None]) -> QuoteAdded:
     try:
+        tenders.ensure_open(tender)
         quote = add()
         if quote is None:
             raise HTTPException(status.HTTP_409_CONFLICT, "Alle Beispiel-Angebote sind geladen.")
-        repository.add_contributor(db, tender.id, user.id)
+        documents.register(db, tender, quote, user_id=user.id)
         db.commit()
     except DocumentError as error:
         db.rollback()
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from None
+    except tenders.Locked:
+        raise HTTPException(status.HTTP_409_CONFLICT, LOCKED) from None
     except documents.DuplicateQuote:
         db.rollback()
         raise HTTPException(
@@ -147,6 +147,8 @@ def _change(change: Callable[[], None]) -> None:
         change()
     except tenders.NotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_FOUND) from None
+    except tenders.Locked:
+        raise HTTPException(status.HTTP_409_CONFLICT, LOCKED) from None
     except tenders.VersionConflict:
         raise HTTPException(status.HTTP_409_CONFLICT, CONFLICT) from None
     except corrections.InvalidCorrection as error:

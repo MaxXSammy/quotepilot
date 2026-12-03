@@ -20,6 +20,10 @@ def get_supplier(db: Session, name: str) -> Supplier | None:
     return db.scalar(select(Supplier).where(Supplier.name == name))
 
 
+def is_contributor(db: Session, tender_id: int, user_id: int) -> bool:
+    return db.get(Contributor, (tender_id, user_id)) is not None
+
+
 def add_contributor(db: Session, tender_id: int, user_id: int) -> None:
     if db.get(Contributor, (tender_id, user_id)) is None:
         db.add(Contributor(tender_id=tender_id, user_id=user_id))

@@ -4,6 +4,7 @@ import { ApiError, type Session, type SettingsUpdate, type Tender } from "../api
 import { useTender, useUpdateSettings } from "../api/queries";
 import { AddQuote } from "../components/AddQuote";
 import { Empty, ErrorState, Loading } from "../components/states";
+import { LockNotice } from "../components/LockNotice";
 import { CurrentTender } from "../components/TenderScope";
 import { Card, input, PageHeader, primaryButton, secondaryButton } from "../components/ui";
 import { count, day, price } from "../format";
@@ -132,8 +133,9 @@ function SettingsForm({ tender, editable, busy, onSave }: FormProps) {
 function TenderView({ id, session }: { id: number; session: Session }) {
   const tender = useTender(id);
   const save = useUpdateSettings(id, session.csrf_token);
-  const editable = session.user.roles.includes("buyer");
+  const buyer = session.user.roles.includes("buyer");
   const data = tender.data;
+  const editable = buyer && data?.locked === false;
 
   if (!data) {
     return (
@@ -157,11 +159,12 @@ function TenderView({ id, session }: { id: number; session: Session }) {
         title={data.title}
         subtitle={data.sample ? "Beispieldaten: alle Firmen und Zahlen sind frei erfunden." : ""}
       />
-      {!editable && (
+      {!buyer && (
         <p className="mb-4 rounded-lg bg-blue-50 p-3 text-blue-900">
           Nur Lesezugriff: Werte ändert nur der Einkauf.
         </p>
       )}
+      {data.locked && <LockNotice tender={id} />}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <h2 className="mb-2 font-semibold">Positionen</h2>

@@ -8,9 +8,10 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from app.domain.tco import PRICE_UNITS, FreightTerm
 from app.extraction import numbers
+from app.repositories import audit
 from app.repositories import tenders as repository
 from app.repositories.models import FieldValue, Quote, Tender
-from app.services import quote_values, tenders
+from app.services import quote_values, tenders, texts
 
 
 class InvalidCorrection(Exception):
@@ -111,6 +112,7 @@ def correct(
     reason: str,
 ) -> None:
     tender, quote = find_quote(db, tender_id, quote_id)
+    tenders.ensure_open(tender)
     if tender.version != version:
         raise tenders.VersionConflict
     reason = reason.strip()
@@ -139,6 +141,9 @@ def correct(
         for row in quote.values
         if (row.position_id, row.tier_no, row.key) == (position_id, tier_no, key)
     ]
+    before = None
+    if matches:
+        before = {"value": matches[0].value, "status": matches[0].status}
     if not matches:
         if tier_no is not None:
             raise InvalidCorrection("Diese Staffel gibt es nicht.")
@@ -166,6 +171,21 @@ def correct(
         row.corrected_by_id = user_id
         for duplicate in extra:
             quote.values.remove(duplicate)
+    audit.add(
+        db,
+        user_id=user_id,
+        tender_id=tender.id,
+        action="value_corrected" if before else "value_added",
+        entity="quote",
+        entity_id=quote.id,
+        subject=f"{quote.supplier.name}, {texts.field_label(key, position, tier_no)}",
+        before=before,
+        after={
+            "value": normalized,
+            "status": "corrected" if before else "manual",
+            "reason": reason,
+        },
+    )
     _save(db, tender, user_id)
 
 
@@ -179,7 +199,20 @@ def rate_quality(
     rating: int | None,
 ) -> None:
     tender, quote = find_quote(db, tender_id, quote_id)
+    tenders.ensure_open(tender)
     if tender.version != version:
         raise tenders.VersionConflict
+    if quote.quality_rating != rating:
+        audit.add(
+            db,
+            user_id=user_id,
+            tender_id=tender.id,
+            action="quality_rated",
+            entity="quote",
+            entity_id=quote.id,
+            subject=quote.supplier.name,
+            before={"quality_rating": quote.quality_rating},
+            after={"quality_rating": rating},
+        )
     quote.quality_rating = rating
     _save(db, tender, user_id)

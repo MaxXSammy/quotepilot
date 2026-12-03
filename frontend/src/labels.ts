@@ -1,4 +1,4 @@
-import type { Persona, Review, Role } from "./api/client";
+import type { EmailDraft, Persona, Review, Role, TenderSummary } from "./api/client";
 
 export const ROLE_LABELS: Record<Role, string> = {
   buyer: "Einkäufer",
@@ -24,4 +24,17 @@ export const VALUE_STATUS: Record<string, string> = {
   needs_review: "prüfen",
   corrected: "korrigiert",
   manual: "von Hand",
+};
+
+export const EMAIL_KINDS: Record<EmailDraft["kind"], string> = {
+  query: "Rückfrage",
+  award: "Zusage",
+  rejection: "Absage",
+};
+
+export const DECISION_STATUS: Record<NonNullable<TenderSummary["decision_status"]>, string> = {
+  draft: "Entwurf",
+  submitted: "zur Freigabe",
+  approved: "freigegeben",
+  rejected: "zurückgewiesen",
 };

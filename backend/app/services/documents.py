@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
 from app.extraction import evidence, offline, parsers, suspicious
-from app.repositories import tenders
+from app.repositories import audit, tenders
 from app.repositories.models import (
     Document,
     ExtractionRun,
@@ -97,3 +97,19 @@ def add_quote(
     flag_modified(tender, "title")
     db.flush()
     return quote
+
+
+def register(db: Session, tender: Tender, quote: Quote, *, user_id: int) -> None:
+    """Record who added the quote: for the four-eyes rule and the log."""
+    tenders.add_contributor(db, tender.id, user_id)
+    document = quote.documents[0]
+    audit.add(
+        db,
+        user_id=user_id,
+        tender_id=tender.id,
+        action="quote_added",
+        entity="quote",
+        entity_id=quote.id,
+        subject=quote.supplier.name,
+        after={"filename": document.filename, "sha256": document.sha256},
+    )

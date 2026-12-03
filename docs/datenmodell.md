@@ -20,8 +20,6 @@ erDiagram
   TENDER ||--o{ CONTRIBUTOR : hat_Mitwirkende
   TENDER ||--o{ DECISION : erhaelt
   QUOTE ||--o{ DECISION : gewaehlt_in
-  DECISION ||--o{ DECISION_EVENT : durchlaeuft
-  DECISION ||--o{ EMAIL_DRAFT : erzeugt
   USER ||--o{ AUDIT_LOG : verursacht
 ```
 
@@ -40,9 +38,7 @@ erDiagram
 | `field_value` | siehe unten |
 | `contributor` | tender_id, user_id (wer Werte, Gewichte, K.-o. oder Entscheidung bearbeitet hat) |
 | `decision` | tender_id, quote_id, justification, risks, assumptions, status, snapshot (JSON), version |
-| `decision_event` | decision_id, user_id, from_status, to_status, comment, at |
-| `email_draft` | decision_id, quote_id, kind (`query`, `award`, `rejection`), subject, body |
-| `audit_log` | at, user_id, action, entity, entity_id, before (JSON), after (JSON) |
+| `audit_log` | at, user_id, tender_id, action, entity, entity_id, subject, before (JSON), after (JSON); nur anhängend |
 
 ## 2. `field_value`: ein Wert mit Beleg
 
@@ -123,7 +119,8 @@ stateDiagram-v2
   approved --> [*]
 ```
 
-- Je Ausschreibung höchstens eine Entscheidung, die nicht abgeschlossen ist.
+- Je Ausschreibung höchstens eine Entscheidung. Eine zurückgewiesene wird überarbeitet, eine freigegebene ist endgültig.
+- Der Verlauf einer Entscheidung kommt aus dem Audit-Log, eine zweite Verlaufstabelle gibt es nicht. E-Mail-Entwürfe werden bei Bedarf aus Vorlagen erzeugt und nicht gespeichert.
 - Im Status `submitted` und `approved` sind Angebote, Werte, Gewichte und K.-o.-Kriterien gesperrt.
 - `version` an Ausschreibung und Entscheidung verhindert, dass zwei Personen sich unbemerkt überschreiben.
 - Der Status der Ausschreibung (in Bearbeitung, zur Freigabe, abgeschlossen) wird daraus abgeleitet, nicht doppelt gespeichert.

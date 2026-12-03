@@ -17,6 +17,12 @@ export type SourceDocument = components["schemas"]["DocumentOut"];
 export type Correction = components["schemas"]["Correction"];
 export type QualityRating = components["schemas"]["QualityRating"];
 export type QuoteAdded = components["schemas"]["QuoteAdded"];
+export type Decision = components["schemas"]["DecisionOut"];
+export type DraftInput = components["schemas"]["DraftIn"];
+export type StepInput = components["schemas"]["ActionIn"];
+export type Step = components["schemas"]["Action"];
+export type EmailDraft = components["schemas"]["Draft"];
+export type LogEntry = components["schemas"]["AuditOut"];
 
 export class ApiError extends Error {
   constructor(
@@ -109,6 +115,15 @@ export const api = {
       csrfToken,
     });
   },
+  decision: (tender: number) => request<Decision>(`/tenders/${tender}/decision`),
+  saveDraft: (tender: number, body: DraftInput, csrfToken: string) =>
+    request<Decision>(`/tenders/${tender}/decision`, { method: "PUT", body, csrfToken }),
+  step: (tender: number, body: StepInput, csrfToken: string) =>
+    request<Decision>(`/tenders/${tender}/decision/actions`, { method: "POST", body, csrfToken }),
+  emails: (tender: number) => request<EmailDraft[]>(`/tenders/${tender}/emails`),
+  log: (tender: number) => request<LogEntry[]>(`/tenders/${tender}/audit`),
+  paperUrl: (tender: number, kind: "pdf" | "xlsx") =>
+    `/api/tenders/${tender}/decision/paper.${kind}`,
   /** A plain link, so the browser handles the download. */
   exportUrl: (id: number) => `/api/tenders/${id}/export.xlsx`,
 };

@@ -4,16 +4,17 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_settings, require_roles
-from app.api.tender_schemas import ComparisonOut, SettingsUpdate, TenderOut, TenderSummary
+from app.api.errors import LOCKED
+from app.api.tender_schemas import SettingsUpdate, TenderOut, TenderSummary
 from app.config import Settings
 from app.domain import scoring
 from app.domain.roles import Role
+from app.export.xlsx import MEDIA_TYPE as XLSX
 from app.export.xlsx import comparison_workbook
 from app.repositories import tenders as repository
 from app.repositories.models import Tender, User
-from app.services import sample_data, tenders
-
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+from app.services import sample_data, snapshots, tenders
+from app.services.results import ComparisonOut
 
 # Admins manage users; they do not take part in sourcing decisions.
 readers = Depends(require_roles(Role.BUYER, Role.APPROVER))
@@ -66,6 +67,8 @@ def update_settings(
         )
     except tenders.NotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Ausschreibung nicht gefunden.") from None
+    except tenders.Locked:
+        raise HTTPException(status.HTTP_409_CONFLICT, LOCKED) from None
     except tenders.VersionConflict:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
@@ -86,7 +89,8 @@ def get_comparison(tender: Tender = Depends(_load)) -> ComparisonOut:
     dependencies=[readers],
 )
 def export_comparison(tender: Tender = Depends(_load)) -> Response:
-    content = comparison_workbook(tenders.compare(tender), datetime.now(UTC))
+    now = datetime.now(UTC)
+    content = comparison_workbook(snapshots.take(tender, None, now), now)
     name = f"quotepilot-vergleich-{tender.id}.xlsx"
     return Response(
         content,

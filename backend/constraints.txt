@@ -47,6 +47,7 @@ SQLAlchemy==2.1.9
 starlette==1.10.0
 truststore==0.10.5
 types-openpyxl==3.1.5.20261122
+types-reportlab==5.1.0.20261122
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 uvicorn==0.55.0
