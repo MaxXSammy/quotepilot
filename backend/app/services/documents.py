@@ -8,7 +8,7 @@ from pathlib import PurePath
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
-from app.extraction import evidence, offline, parsers, suspicious
+from app.extraction import evidence, offline, parsers, readers, suspicious
 from app.repositories import audit, tenders
 from app.repositories.models import (
     Document,
@@ -32,6 +32,7 @@ def add_quote(
     filename: str,
     content: bytes,
     isolate: bool,
+    reader: readers.Reader = readers.rules,
     quality_rating: int | None = None,
     received_on: date | None = None,
     fictitious: bool = False,
@@ -47,8 +48,8 @@ def add_quote(
 
     started = time.perf_counter()
     articles = [offline.Article(p.number, p.article) for p in tender.positions]
-    proposals = offline.extract(parsed, articles)
-    drafts = evidence.check(parsed, proposals)
+    reading = reader(parsed, articles)
+    drafts = evidence.check(parsed, reading.proposals, articles)
     duration = round((time.perf_counter() - started) * 1000)
 
     supplier = tenders.get_supplier(db, supplier_name) or Supplier(
@@ -67,9 +68,10 @@ def add_quote(
         uploaded_at=datetime.now(UTC),
         runs=[
             ExtractionRun(
-                mode="offline",
+                mode=reading.mode,
+                model=reading.model,
                 duration_ms=duration,
-                raw_result=[proposal.model_dump() for proposal in proposals],
+                raw_result=[proposal.model_dump() for proposal in reading.proposals],
             )
         ],
     )
@@ -84,7 +86,7 @@ def add_quote(
                 position_id=None if draft.position is None else positions[draft.position],
                 tier_no=draft.tier_no,
                 value=draft.value,
-                origin="offline",
+                origin=reading.mode,
                 status=draft.status,
                 review_reason=draft.review_reason,
                 document_id=document.id,

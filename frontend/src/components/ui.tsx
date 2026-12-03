@@ -13,7 +13,7 @@ export function ModeBadge() {
     <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
       {config.data.extraction_mode === "offline"
         ? "Modus: Offline (Regeln, ohne KI)"
-        : "Modus: Ollama (lokale KI)"}
+        : `Modus: Ollama (lokale KI, ${config.data.model})`}
     </span>
   );
 }

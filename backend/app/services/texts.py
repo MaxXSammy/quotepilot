@@ -66,6 +66,7 @@ _REVIEW = {
     "conflict": "Widersprüchliche Angaben",
     "not_found_in_source": "Nicht an der Fundstelle belegt",
     "hidden_text": "Stammt aus unsichtbarem Text",
+    "wrong_article": "Die Fundstelle gehört nicht zu diesem Artikel",
 }
 
 

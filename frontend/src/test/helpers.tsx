@@ -34,5 +34,5 @@ export function renderApp(path = "/") {
 
 export const config = (demo: boolean): Reply => [
   200,
-  { demo_mode: demo, extraction_mode: "offline" },
+  { demo_mode: demo, extraction_mode: "offline", model: null },
 ];

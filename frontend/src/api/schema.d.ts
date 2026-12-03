@@ -430,6 +430,8 @@ export interface components {
              * @enum {string}
              */
             extraction_mode: "offline" | "ollama";
+            /** Model */
+            model: string | null;
         };
         /** AuditOut */
         AuditOut: {
@@ -580,6 +582,8 @@ export interface components {
             flags: components["schemas"]["Flag"][];
             /** Rows */
             rows: components["schemas"]["Row"][];
+            reading: components["schemas"]["ReadingOut"] | null;
+            stored_run: components["schemas"]["StoredRunOut"] | null;
         };
         /** Draft */
         Draft: {
@@ -791,6 +795,21 @@ export interface components {
             /** Supplier */
             supplier: string;
         };
+        /**
+         * ReadingOut
+         * @description How the values of a document were read when it was added.
+         */
+        ReadingOut: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "offline" | "ollama";
+            /** Model */
+            model: string | null;
+            /** Duration Ms */
+            duration_ms: number;
+        };
         /** ResultOut */
         ResultOut: {
             /** Quote Id */
@@ -929,6 +948,40 @@ export interface components {
          * @enum {string}
          */
         Status: "ranked" | "needs_review" | "excluded";
+        /**
+         * StoredRunOut
+         * @description A recorded Ollama run on exactly this file. Display only.
+         */
+        StoredRunOut: {
+            /** Model */
+            model: string;
+            /**
+             * Recorded On
+             * Format: date
+             */
+            recorded_on: string;
+            /** Hardware */
+            hardware: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Values */
+            values: components["schemas"]["StoredValueOut"][];
+        };
+        /** StoredValueOut */
+        StoredValueOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Value */
+            value: string | null;
+            /** Status */
+            status: string;
+            /** Note */
+            note: string | null;
+            /** Same */
+            same: boolean;
+        };
         /** SubscoresOut */
         SubscoresOut: {
             /** Price */

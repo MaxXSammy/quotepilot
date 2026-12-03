@@ -14,4 +14,9 @@ def health() -> Health:
 
 @router.get("/config", response_model=AppConfig)
 def config(settings: Settings = Depends(get_settings)) -> AppConfig:
-    return AppConfig(demo_mode=settings.demo_mode, extraction_mode="offline")
+    local = settings.extraction_mode == "ollama"
+    return AppConfig(
+        demo_mode=settings.demo_mode,
+        extraction_mode=settings.extraction_mode,
+        model=settings.ollama_model if local else None,
+    )
