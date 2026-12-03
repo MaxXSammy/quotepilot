@@ -2,7 +2,17 @@ import type { ReactNode } from "react";
 import { useConfig } from "../api/queries";
 
 export function Card({ children }: { children: ReactNode }) {
-  return <section className="rounded-xl border border-slate-200 bg-white p-6">{children}</section>;
+  return <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6">{children}</section>;
+}
+
+/** Details that are there when wanted and out of the way otherwise. */
+export function Folded({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="rounded-xl border border-slate-200 bg-white">
+      <summary className="cursor-pointer p-4 font-semibold sm:px-6">{title}</summary>
+      <div className="px-4 pb-4 sm:px-6 sm:pb-6">{children}</div>
+    </details>
+  );
 }
 
 /** The running extraction mode must always be visible. */

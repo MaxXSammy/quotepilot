@@ -111,9 +111,13 @@ describe("comparison", () => {
     stubApi(routes(["approver"]));
     renderApp("/vergleich");
 
-    const row = (await screen.findByRole("cell", { name: "97,25" })).closest("tr")!;
-    expect(within(row).getByText("Erste AG")).toBeInTheDocument();
-    expect(within(row).getByText("7.940,00 €")).toBeInTheDocument();
+    const ranking = await screen.findByRole("list", { name: "Rangfolge" });
+    const first = within(ranking).getByText("1. Erste AG").closest("li")!;
+    expect(first).toHaveTextContent("97,25 Punkte");
+    expect(first).toHaveTextContent("7.940,00 €");
+    expect(screen.getByRole("region", { name: "Empfehlung" })).toHaveTextContent(
+      "das günstigste bewertete Angebot",
+    );
     expect(screen.getByText("Zweite KG:").closest("li")).toHaveTextContent(
       "Prüfung nötig – Fracht fehlt",
     );

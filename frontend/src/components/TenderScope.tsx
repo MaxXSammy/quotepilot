@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import type { Session, TenderSummary } from "../api/client";
 import { useTenders } from "../api/queries";
+import { NextStep } from "./NextStep";
 import { Empty, ErrorState, Loading } from "./states";
 import { Card, PageHeader } from "./ui";
 
@@ -55,8 +56,13 @@ export function CurrentTender({ session, title, children }: Props<number>) {
   return (
     <TenderList session={session} title={title}>
       {(tenders) => {
-        const { id } = tenders.find((tender) => tender.id === wanted) ?? tenders[0]!;
-        return <div key={id}>{children(id)}</div>;
+        const tender = tenders.find((entry) => entry.id === wanted) ?? tenders[0]!;
+        return (
+          <div key={tender.id}>
+            <NextStep session={session} tender={tender} />
+            {children(tender.id)}
+          </div>
+        );
       }}
     </TenderList>
   );

@@ -109,8 +109,22 @@ function CorrectionForm({
   );
 }
 
+/** The lines around the source of a value, for screens too narrow to show the document beside it. */
+function surroundings(review: Review, field: Field) {
+  const document = review.documents.find((entry) => entry.id === field.document_id);
+  const hit = field.locator?.row_index;
+  if (!document || hit === undefined) return [];
+  return [hit - 1, hit, hit + 1].flatMap((index) => {
+    const row = document.rows[index];
+    if (!row) return [];
+    const text = row.cells.filter((cell) => !cell.hidden).map((cell) => cell.text);
+    return [{ index, marked: index === hit, text: text.join(" | ") }];
+  });
+}
+
 function ValueItem({
   field,
+  context,
   selected,
   editable,
   busy,
@@ -118,6 +132,7 @@ function ValueItem({
   onSave,
 }: {
   field: Field;
+  context: ReturnType<typeof surroundings>;
   selected: boolean;
   editable: boolean;
   busy: boolean;
@@ -153,6 +168,15 @@ function ValueItem({
             </p>
           ) : (
             <p>Von Hand ergänzt, ohne Fundstelle.</p>
+          )}
+          {context.length > 0 && (
+            <div aria-hidden="true" className="rounded-lg border border-slate-200 lg:hidden">
+              {context.map((line) => (
+                <p key={line.index} className={`px-2 py-1 ${line.marked ? "bg-yellow-100" : ""}`}>
+                  {line.text}
+                </p>
+              ))}
+            </div>
           )}
           {field.correction_reason && (
             <p>
@@ -286,37 +310,50 @@ function ReviewDetail({
     });
   }
 
-  const groups = [...new Set(review.fields.map((field) => field.position))];
+  // What needs a person comes first, everything that is settled follows by position.
+  const open = review.fields.filter((field) => field.status === "needs_review");
+  const settled = review.fields.filter((field) => field.status !== "needs_review");
+  const groups = [
+    ...(open.length ? [{ title: `Zu prüfen (${open.length})`, fields: open }] : []),
+    ...[...new Set(settled.map((field) => field.position))].map((position) => ({
+      title: position === null ? "Konditionen" : `Position ${position}`,
+      fields: settled.filter((field) => field.position === position),
+    })),
+  ];
 
   return (
     <div className="space-y-4">
       <Card>
-        <h2 className="font-semibold">
-          {review.supplier}: {QUOTE_STATUS[review.status]}
-        </h2>
-        {review.reasons.length > 0 && (
-          <ul className="mt-2 list-disc pl-5 text-sm">
-            {review.reasons.map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        )}
-        {review.documents.some((document) => document.flags.length > 0) && (
-          <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900">
-            <strong>Verdächtiger Inhalt:</strong> Das Dokument enthält Text, der wie eine
-            Anweisung an eine KI aussieht oder für Leser unsichtbar ist. Er wird nicht befolgt.
-            Bitte prüfe die rot markierten Zeilen.
-          </p>
-        )}
-        <div className="mt-3 max-w-sm">
-          <Quality
-            rating={review.quality_rating}
-            editable={editable}
-            busy={save.isPending}
-            onChange={(rating) =>
-              change({ kind: "quality", body: { version: review.version, rating } })
-            }
-          />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-80">
+            <h2 className="font-semibold">
+              {review.supplier}: {QUOTE_STATUS[review.status]}
+            </h2>
+            {review.reasons.length > 0 && (
+              <ul className="mt-2 list-disc pl-5 text-sm">
+                {review.reasons.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            )}
+            {review.documents.some((document) => document.flags.length > 0) && (
+              <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-900">
+                <strong>Verdächtiger Inhalt:</strong> Das Dokument enthält Text, der wie eine
+                Anweisung an eine KI aussieht oder für Leser unsichtbar ist. Er wird nicht befolgt.
+                Bitte prüfe die rot markierten Zeilen.
+              </p>
+            )}
+          </div>
+          <div className="w-full sm:w-72">
+            <Quality
+              rating={review.quality_rating}
+              editable={editable}
+              busy={save.isPending}
+              onChange={(rating) =>
+                change({ kind: "quality", body: { version: review.version, rating } })
+              }
+            />
+          </div>
         </div>
         <p role="status" className="mt-2 text-sm text-green-800">
           {save.isSuccess ? "Gespeichert." : ""}
@@ -343,28 +380,23 @@ function ReviewDetail({
         <Card>
           <h2 className="mb-3 font-semibold">Erkannte Werte</h2>
           {review.fields.length === 0 && <Empty>Es wurde kein Wert erkannt.</Empty>}
-          {groups.map((position) => (
-            <section key={position ?? 0} className="mb-4">
-              <h3 className="mb-1 text-sm text-slate-600">
-                {position === null ? "Konditionen" : `Position ${position}`}
-              </h3>
+          {groups.map((group) => (
+            <section key={group.title} className="mb-4">
+              <h3 className="mb-1 text-sm text-slate-600">{group.title}</h3>
               <ul className="space-y-1 text-sm">
-                {review.fields
-                  .filter((field) => field.position === position)
-                  .map((field) => (
-                    <ValueItem
-                      // A new version resets the form to the stored value.
-                      key={`${identity(field)}/${review.version}`}
-                      field={field}
-                      selected={identity(field) === selected}
-                      editable={editable}
-                      busy={save.isPending}
-                      onSelect={() =>
-                        setSelected(identity(field) === selected ? "" : identity(field))
-                      }
-                      onSave={(value, reason) => correct(field, value, reason)}
-                    />
-                  ))}
+                {group.fields.map((field) => (
+                  <ValueItem
+                    // A new version resets the form to the stored value.
+                    key={`${identity(field)}/${review.version}`}
+                    field={field}
+                    context={surroundings(review, field)}
+                    selected={identity(field) === selected}
+                    editable={editable}
+                    busy={save.isPending}
+                    onSelect={() => setSelected(identity(field) === selected ? "" : identity(field))}
+                    onSave={(value, reason) => correct(field, value, reason)}
+                  />
+                ))}
               </ul>
             </section>
           ))}

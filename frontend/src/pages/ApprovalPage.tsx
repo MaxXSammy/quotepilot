@@ -295,7 +295,10 @@ function ApprovalView({ id, session }: { id: number; session: Session }) {
         </Card>
         <Card>
           <h2 className="mb-3 font-semibold">Rangfolge zu diesem Stand</h2>
-          <Ranking results={snapshot.results.filter((result) => result.status === "ranked")} />
+          <Ranking
+              results={snapshot.results.filter((result) => result.status === "ranked")}
+              weights={snapshot.weights}
+            />
           <h3 className="mt-4 mb-2 text-sm font-semibold">Nicht in der Rangfolge</h3>
           <NotRanked
             tender={id}

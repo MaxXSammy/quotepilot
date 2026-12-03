@@ -57,7 +57,7 @@ Abhängigkeiten zeigen nur nach innen: `api -> services -> domain`. Die Domäne 
 | Excel/CSV | openpyxl, Standardbibliothek | Zellbezüge bleiben erhalten |
 | PDF erzeugen | ReportLab | läuft unter Windows und im Container ohne Systembibliotheken |
 | Passwörter | Argon2 (argon2-cffi) | aktueller Standard |
-| Tests | pytest, Vitest | Schwerpunkt auf Rechenregeln und Rechten; automatische Browsertests gibt es nicht |
+| Tests | pytest, Vitest, wenige Playwright-Durchläufe | Schwerpunkt auf Rechenregeln und Rechten; im Browser nur Kernablauf und Handybreite |
 | Qualität | Ruff, mypy für `app`, ESLint | in GitHub Actions |
 
 Versionen sind festgeschrieben (`backend/constraints.txt`, `frontend/package-lock.json`). TypeScript bleibt vorerst auf 5.9, weil typescript-eslint und openapi-typescript neuere Hauptversionen in ihren Vorgaben noch nicht zulassen.

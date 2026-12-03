@@ -8,5 +8,9 @@ export default defineConfig({
     // Keep the Host header, so the backend's same-origin check also works in development.
     proxy: { "/api": { target: "http://127.0.0.1:8000", changeOrigin: false } },
   },
-  test: { environment: "jsdom", setupFiles: ["src/test/setup.ts"] },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["src/test/setup.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
+  },
 });

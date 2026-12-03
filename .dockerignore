@@ -11,3 +11,5 @@ docs
 eval
 
 private
+frontend/test-results/
+frontend/playwright-report/
