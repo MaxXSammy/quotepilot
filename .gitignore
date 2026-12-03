@@ -14,3 +14,6 @@ data/
 .env
 graphify-out/
 .claude/settings.local.json
+# Local assistant tooling (absolute paths, per machine)
+.claude/
+CLAUDE.md
