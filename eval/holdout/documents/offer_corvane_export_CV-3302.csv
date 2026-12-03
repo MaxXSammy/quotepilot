@@ -1,0 +1,18 @@
+record,ref,text,requested_pcs,from_qty,price_eur,per_pcs,min_order_pcs,origin
+INFO,notice,"Fictitious file for testing purposes. Every company, person and figure is invented.",,,,,,
+INFO,vendor,Corvane Industrial Trading B.V.,,,,,,
+INFO,contact,"Pieter van Holzbeek, quotes@corvane.example",,,,,,
+INFO,offer no.,CV-3302 dated 2026-11-13,,,,,,
+INFO,currency,"All amounts in EUR, VAT not included",,,,,,
+LINE,1,Hexagon bolt M8x30 8.8 zinc,"6,000",1,66.00,"1,000",,TW
+LINE,1,Hexagon bolt M8x30 8.8 zinc,"6,000","5,000",59.50,"1,000",,TW
+LINE,1,Hexagon bolt M8x30 8.8 zinc,"6,000","20,000",52.00,"1,000",,TW
+LINE,2,Cable gland M20x1.5 PA grey,"1,500",,0.37,1,500,IT
+LINE,3,Shaft seal 45x60x7 NBR,800,,0.83,1,,CZ
+LINE,4,Angle bracket stainless 80x80x40,350,,"3,115.00","1,000",,PL
+INFO,tier rule,"Where several from_qty rows exist, the price of the band reached is charged on all pieces.",,,,,,
+INFO,shipping,"Freight and insurance: lump sum EUR 1,250.00 per shipment",,,,,,
+INFO,availability,Lead time 17 calendar days after order confirmation,,,,,,
+INFO,payment,Payment due within 60 days; 1.5% early-payment discount if paid within 7 days,,,,,,
+INFO,certification,ISO 9001: No,,,,,,
+INFO,misc,Bank holidays in the Netherlands may affect dispatch. Offer subject to prior sale.,,,,,,

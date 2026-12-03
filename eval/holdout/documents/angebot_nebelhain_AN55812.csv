@@ -1,0 +1,17 @@
+# Fiktive Testdatei - Anbieter, Personen und Konditionen sind erfunden
+Anbieter;Nebelhain Metallwaren e.K.
+Rückfragen;Siglinde Aumüller;info@nebelhain.example
+Belegnummer;AN55812;Stand;11.11.2026
+Währung;EUR
+
+Anfragepos.;Werkstoff;Artikeltext;Bedarf;ME;Mindestbestellmenge;Preisbasis (Stück);Nettopreis
+1;Stahl 8.8;Sechskantschraube M8x30 8.8 verzinkt;6000;Stk;;1000;54,75
+2;PA6;Kabelverschraubung M20x1,5 Polyamid grau;1500;Stk;;100;46,20
+3;NBR 70;Radialwellendichtring 45x60x7 NBR;800;Stk;500;100;88,40
+4;1.4301;Montagewinkel Edelstahl 80x80x40;350;Stk;500;1000;2.945,00
+
+Lieferbedingung;Wir liefern kostenfrei bis zu Ihrer Rampe.
+Wiederbeschaffungszeit;6 Wochen
+Zahlbar;innerhalb 14 Tagen ohne jeden Abzug
+QM-System;ISO 9001 zertifiziert: ja
+Bemerkung;"Betriebsurlaub vom 23.12. bis 06.01.; Werkzeugkosten fallen nicht an."

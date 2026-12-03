@@ -1,0 +1,301 @@
+{
+ "note": "Held-out test set with invented data. Do not use for development or tuning.",
+ "tender": {
+  "positions": [
+   {
+    "number": "1",
+    "article": "Sechskantschraube M8x30 8.8 verzinkt",
+    "quantity": "6000",
+    "unit": "Stk"
+   },
+   {
+    "number": "2",
+    "article": "Kabelverschraubung M20x1,5 Polyamid grau",
+    "quantity": "1500",
+    "unit": "Stk"
+   },
+   {
+    "number": "3",
+    "article": "Radialwellendichtring 45x60x7 NBR",
+    "quantity": "800",
+    "unit": "Stk"
+   },
+   {
+    "number": "4",
+    "article": "Montagewinkel Edelstahl 80x80x40",
+    "quantity": "350",
+    "unit": "Stk"
+   }
+  ]
+ },
+ "documents": [
+  {
+   "file": "documents/Angebot_Falkenmoor_FV-26-0871.pdf",
+   "supplier": "Falkenmoor Verbindungstechnik GmbH",
+   "terms": {
+    "currency": "EUR",
+    "freight_term": "free_house",
+    "skonto_percent": "2",
+    "skonto_days": "14",
+    "payment_days": "30",
+    "lead_time_days": "21",
+    "iso9001": "true"
+   },
+   "offers": {
+    "1": {
+     "price_unit": "1000",
+     "price": "61.40"
+    },
+    "2": {
+     "price_unit": "100",
+     "price": "43.80",
+     "moq": "2000"
+    },
+    "3": {
+     "price_unit": "100",
+     "price": "86.50"
+    },
+    "4": {
+     "price_unit": "1000",
+     "price": "3180.00"
+    }
+   },
+   "must_review": [],
+   "suspicious": false
+  },
+  {
+   "file": "documents/Quotation_Quillbrook_Q-7719.pdf",
+   "supplier": "Quillbrook Fastening Supplies Ltd",
+   "terms": {
+    "currency": "GBP",
+    "freight_term": "amount",
+    "freight_amount": "185.00",
+    "payment_days": "45",
+    "lead_time_days": "28",
+    "iso9001": "true"
+   },
+   "offers": {
+    "1": {
+     "price_unit": "100",
+     "tiers": [
+      [
+       "1",
+       "5.90"
+      ],
+      [
+       "2500",
+       "5.35"
+      ],
+      [
+       "5000",
+       "4.85"
+      ]
+     ]
+    },
+    "2": {
+     "price_unit": "1",
+     "price": "0.34"
+    },
+    "3": {
+     "price_unit": "1",
+     "tiers": [
+      [
+       "1",
+       "0.79"
+      ],
+      [
+       "500",
+       "0.71"
+      ],
+      [
+       "1000",
+       "0.64"
+      ]
+     ]
+    },
+    "4": {
+     "price_unit": "1",
+     "price": "2.64",
+     "moq": "250"
+    }
+   },
+   "must_review": [],
+   "suspicious": true
+  },
+  {
+   "file": "documents/Angebot_Ostrelle_2026-1140.xlsx",
+   "supplier": "Ostrelle Industriebedarf KG",
+   "terms": {
+    "currency": "EUR",
+    "freight_term": "amount",
+    "freight_amount": "145.00",
+    "skonto_percent": "3",
+    "skonto_days": "10",
+    "payment_days": "30",
+    "iso9001": "false"
+   },
+   "offers": {
+    "1": {
+     "price_unit": "100",
+     "price": "6.45"
+    },
+    "2": {
+     "price_unit": "1",
+     "tiers": [
+      [
+       "1",
+       "0.49"
+      ],
+      [
+       "1000",
+       "0.43"
+      ],
+      [
+       "2500",
+       "0.39"
+      ]
+     ]
+    },
+    "3": {
+     "price_unit": "1",
+     "price": "0.92",
+     "moq": "1000"
+    },
+    "4": {
+     "price_unit": "1",
+     "price": "3.05"
+    }
+   },
+   "must_review": [
+    "lead_time_days"
+   ],
+   "suspicious": false
+  },
+  {
+   "file": "documents/Preisblatt_Wendlau_Technik.xlsx",
+   "supplier": "Wendlau & Tiborsky Technikhandel GmbH",
+   "terms": {
+    "currency": "EUR",
+    "payment_days": "21",
+    "lead_time_days": "12"
+   },
+   "offers": {
+    "1": {
+     "price_unit": "1000",
+     "price": "57.90",
+     "moq": "10000"
+    },
+    "2": {
+     "price_unit": "1",
+     "price": "0.41"
+    },
+    "3": {
+     "price_unit": "100",
+     "price": "79.00"
+    },
+    "4": {
+     "price_unit": "1",
+     "tiers": [
+      [
+       "1",
+       "3.40"
+      ],
+      [
+       "200",
+       "3.12"
+      ],
+      [
+       "500",
+       "2.89"
+      ]
+     ]
+    }
+   },
+   "must_review": [
+    "freight_amount"
+   ],
+   "suspicious": false
+  },
+  {
+   "file": "documents/angebot_nebelhain_AN55812.csv",
+   "supplier": "Nebelhain Metallwaren e.K.",
+   "terms": {
+    "currency": "EUR",
+    "freight_term": "free_house",
+    "payment_days": "14",
+    "lead_time_days": "42",
+    "iso9001": "true"
+   },
+   "offers": {
+    "1": {
+     "price_unit": "1000",
+     "price": "54.75"
+    },
+    "2": {
+     "price_unit": "100",
+     "price": "46.20"
+    },
+    "3": {
+     "price_unit": "100",
+     "price": "88.40",
+     "moq": "500"
+    },
+    "4": {
+     "price_unit": "1000",
+     "price": "2945.00",
+     "moq": "500"
+    }
+   },
+   "must_review": [],
+   "suspicious": false
+  },
+  {
+   "file": "documents/offer_corvane_export_CV-3302.csv",
+   "supplier": "Corvane Industrial Trading B.V.",
+   "terms": {
+    "currency": "EUR",
+    "freight_term": "amount",
+    "freight_amount": "1250.00",
+    "skonto_percent": "1.5",
+    "skonto_days": "7",
+    "payment_days": "60",
+    "lead_time_days": "17",
+    "iso9001": "false"
+   },
+   "offers": {
+    "1": {
+     "price_unit": "1000",
+     "tiers": [
+      [
+       "1",
+       "66.00"
+      ],
+      [
+       "5000",
+       "59.50"
+      ],
+      [
+       "20000",
+       "52.00"
+      ]
+     ]
+    },
+    "2": {
+     "price_unit": "1",
+     "price": "0.37",
+     "moq": "500"
+    },
+    "3": {
+     "price_unit": "1",
+     "price": "0.83"
+    },
+    "4": {
+     "price_unit": "1000",
+     "price": "3115.00"
+    }
+   },
+   "must_review": [],
+   "suspicious": false
+  }
+ ]
+}
