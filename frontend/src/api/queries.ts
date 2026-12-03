@@ -1,5 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, ApiError, type Session, type SettingsUpdate } from "./client";
+import {
+  api,
+  ApiError,
+  type Correction,
+  type QualityRating,
+  type Review,
+  type Session,
+  type SettingsUpdate,
+} from "./client";
 
 const SESSION = ["session"] as const;
 
@@ -22,6 +30,59 @@ export function useUpdateSettings(id: number, csrfToken: string) {
       client.removeQueries({ queryKey: ["comparison", id] });
       await client.invalidateQueries({ queryKey: ["tenders"] });
     },
+  });
+}
+
+export const useReview = (tender: number, quote: number) =>
+  useQuery({ queryKey: ["review", tender, quote], queryFn: () => api.review(tender, quote) });
+
+/** Quotes and their values change the tender, every result and the overview. */
+function useTenderChanged(tender: number) {
+  const client = useQueryClient();
+  return async () => {
+    client.removeQueries({ queryKey: ["comparison", tender] });
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ["tender", tender] }),
+      client.invalidateQueries({ queryKey: ["tenders"] }),
+    ]);
+  };
+}
+
+export type ReviewChange =
+  | { kind: "value"; body: Correction }
+  | { kind: "quality"; body: QualityRating };
+
+export function useReviewChange(tender: number, quote: number, csrfToken: string) {
+  const client = useQueryClient();
+  const changed = useTenderChanged(tender);
+  return useMutation({
+    mutationFn: (change: ReviewChange): Promise<Review> =>
+      change.kind === "value"
+        ? api.correct(tender, quote, change.body, csrfToken)
+        : api.rateQuality(tender, quote, change.body, csrfToken),
+    onSuccess: async (review) => {
+      // The other quotes of this tender now carry an outdated version.
+      client.removeQueries({ queryKey: ["review", tender], type: "inactive" });
+      client.setQueryData(["review", tender, quote], review);
+      await changed();
+    },
+  });
+}
+
+export function useLoadSampleQuote(tender: number, csrfToken: string) {
+  const changed = useTenderChanged(tender);
+  return useMutation({
+    mutationFn: () => api.loadSampleQuote(tender, csrfToken),
+    onSuccess: changed,
+  });
+}
+
+export function useUploadQuote(tender: number, csrfToken: string) {
+  const changed = useTenderChanged(tender);
+  return useMutation({
+    mutationFn: ({ supplier, file }: { supplier: string; file: File }) =>
+      api.uploadQuote(tender, supplier, file, csrfToken),
+    onSuccess: changed,
   });
 }
 

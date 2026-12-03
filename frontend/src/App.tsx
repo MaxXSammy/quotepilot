@@ -6,6 +6,7 @@ import { ComparisonPage } from "./pages/ComparisonPage";
 import { LoginPage } from "./pages/LoginPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ReviewPage } from "./pages/ReviewPage";
 import { TenderPage } from "./pages/TenderPage";
 import { UsersPage } from "./pages/UsersPage";
 import { VIEWS } from "./views";
@@ -36,8 +37,9 @@ export function App() {
       <Route element={<Layout session={session.data} />}>
         <Route path="/" element={<OverviewPage session={session.data} />} />
         <Route path="/ausschreibung" element={<TenderPage session={session.data} />} />
+        <Route path="/pruefen" element={<ReviewPage session={session.data} />} />
         <Route path="/vergleich" element={<ComparisonPage session={session.data} />} />
-        {VIEWS.filter((view) => view.stage > 2).map((view) => (
+        {VIEWS.filter((view) => view.stage > 3).map((view) => (
           <Route
             key={view.path}
             path={view.path}

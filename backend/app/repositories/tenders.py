@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.repositories.models import Supplier, Tender
+from app.repositories.models import Contributor, Supplier, Tender
 
 
 def list_all(db: Session) -> list[Tender]:
@@ -18,3 +18,8 @@ def get_by_sample_key(db: Session, key: str) -> Tender | None:
 
 def get_supplier(db: Session, name: str) -> Supplier | None:
     return db.scalar(select(Supplier).where(Supplier.name == name))
+
+
+def add_contributor(db: Session, tender_id: int, user_id: int) -> None:
+    if db.get(Contributor, (tender_id, user_id)) is None:
+        db.add(Contributor(tender_id=tender_id, user_id=user_id))

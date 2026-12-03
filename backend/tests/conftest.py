@@ -34,6 +34,7 @@ def make_client(database_url: str) -> Iterator[Callable[..., TestClient]]:
     clients: list[TestClient] = []
 
     def factory(**overrides: object) -> TestClient:
+        overrides.setdefault("isolate_parser", False)
         settings = Settings(database_url=database_url, **overrides)  # type: ignore[arg-type]
         # HTTPS, because the session cookie is marked as Secure.
         client = TestClient(create_app(settings), base_url="https://testserver")

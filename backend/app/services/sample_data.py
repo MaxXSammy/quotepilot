@@ -1,4 +1,8 @@
-"""Load the invented sample tender from the fact file in ``sampledata``."""
+"""Load the invented sample tenders: structure from the fact files, quotes from documents.
+
+Quote values are not copied from the facts. The sample documents go through the same
+reading and evidence check as an upload; the facts only serve the tests as expected result.
+"""
 
 from datetime import date
 from decimal import Decimal
@@ -8,9 +12,8 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.repositories import tenders
-from app.repositories.models import FieldValue, FxRate, Position, Quote, Supplier, Tender
-
-TENDER_FILE = "tender_1.json"
+from app.repositories.models import FxRate, Position, Quote, Tender
+from app.services import documents
 
 
 class _Strict(BaseModel):
@@ -43,25 +46,29 @@ class _Position(_Strict):
     unit: str
 
 
-class _Offer(_Strict):
-    price_unit: str
-    price: str | None = None
-    moq: str | None = None
-    tiers: list[tuple[str, str]] = []
+class _Document(BaseModel):
+    # Further keys steer the document generator.
+    model_config = ConfigDict(extra="ignore")
+
+    file: str
 
 
-class _Quote(_Strict):
+class _Quote(BaseModel):
+    # The stated terms and prices are the expected result, not an input here.
+    model_config = ConfigDict(extra="ignore")
+
     supplier: str
     received_on: date
     quality_rating: int
-    terms: dict[str, str]
-    offers: dict[int, _Offer]
+    document: _Document
 
 
 class _File(_Strict):
     key: str
     note: str
     title: str
+    # Whether the quotes are there from the start or are added one by one.
+    preload: bool
     skonto_enabled: bool
     weights: _Weights
     knockout: _Knockout
@@ -70,25 +77,31 @@ class _File(_Strict):
     quotes: list[_Quote]
 
 
-def _value(
-    key: str, value: str, position: Position | None = None, tier: int | None = None
-) -> FieldValue:
-    return FieldValue(
-        key=key,
-        value=value,
-        position_id=position.id if position else None,
-        tier_no=tier,
-        origin="sample",
-        status="verified",
+def _files(directory: Path) -> list[_File]:
+    return [
+        _File.model_validate_json(path.read_text(encoding="utf-8"))
+        for path in sorted(directory.glob("tender_*.json"))
+    ]
+
+
+def _add(
+    db: Session, tender: Tender, data: _File, entry: _Quote, directory: Path, isolate: bool
+) -> Quote:
+    path = directory / "documents" / data.key / entry.document.file
+    return documents.add_quote(
+        db,
+        tender,
+        supplier_name=entry.supplier,
+        filename=path.name,
+        content=path.read_bytes(),
+        isolate=isolate,
+        quality_rating=entry.quality_rating,
+        received_on=entry.received_on,
+        fictitious=True,
     )
 
 
-def load(db: Session, directory: Path) -> bool:
-    """Create the sample tender unless it already exists. Returns whether it was created."""
-    data = _File.model_validate_json((directory / TENDER_FILE).read_text(encoding="utf-8"))
-    if tenders.get_by_sample_key(db, data.key) is not None:
-        return False
-
+def _create(db: Session, data: _File, directory: Path, isolate: bool) -> None:
     tender = Tender(
         title=data.title,
         sample_key=data.key,
@@ -107,31 +120,41 @@ def load(db: Session, directory: Path) -> bool:
     )
     db.add(tender)
     db.flush()
-    positions = {p.number: p for p in tender.positions}
-
-    for entry in data.quotes:
-        supplier = tenders.get_supplier(db, entry.supplier)
-        if supplier is None:
-            supplier = Supplier(name=entry.supplier, fictitious=True)
-        values = [_value(key, value) for key, value in entry.terms.items()]
-        for number, offer in entry.offers.items():
-            position = positions[number]
-            values.append(_value("price_unit", offer.price_unit, position))
-            if offer.price is not None:
-                values.append(_value("price", offer.price, position))
-            if offer.moq is not None:
-                values.append(_value("moq", offer.moq, position))
-            for tier, (min_qty, price) in enumerate(offer.tiers, start=1):
-                values.append(_value("tier_min_qty", min_qty, position, tier))
-                values.append(_value("tier_price", price, position, tier))
-        tender.quotes.append(
-            Quote(
-                supplier=supplier,
-                quality_rating=entry.quality_rating,
-                received_on=entry.received_on,
-                values=values,
-            )
-        )
-        db.flush()
+    if data.preload:
+        for entry in data.quotes:
+            _add(db, tender, data, entry, directory, isolate)
     db.commit()
-    return True
+
+
+def load(db: Session, directory: Path, *, isolate: bool = True) -> bool:
+    """Create the sample tenders that are missing. Returns whether any was created."""
+    created = False
+    for data in _files(directory):
+        if tenders.get_by_sample_key(db, data.key) is None:
+            _create(db, data, directory, isolate)
+            created = True
+    return created
+
+
+def _waiting(tender: Tender, directory: Path) -> list[tuple[_File, _Quote]]:
+    present = {quote.supplier.name for quote in tender.quotes}
+    return [
+        (data, entry)
+        for data in _files(directory)
+        if data.key == tender.sample_key
+        for entry in data.quotes
+        if entry.supplier not in present
+    ]
+
+
+def remaining(tender: Tender, directory: Path) -> int:
+    return len(_waiting(tender, directory)) if tender.sample_key else 0
+
+
+def load_next_quote(db: Session, tender: Tender, directory: Path, *, isolate: bool) -> Quote | None:
+    """Add the next prepared document of a sample tender, if one is left. The caller commits."""
+    waiting = _waiting(tender, directory)
+    if not waiting:
+        return None
+    data, entry = waiting[0]
+    return _add(db, tender, data, entry, directory, isolate)

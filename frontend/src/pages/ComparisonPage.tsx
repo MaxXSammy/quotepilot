@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { api, type Comparison, type QuoteResult, type Session } from "../api/client";
 import { useComparison } from "../api/queries";
 import { Empty, ErrorState, Loading } from "../components/states";
@@ -49,6 +50,9 @@ function Ranking({ results }: { results: QuoteResult[] }) {
               <td className={cell}>{result.rank}</td>
               <td className={cell}>
                 <span className="font-medium">{result.supplier}</span>
+                {result.suspicious && (
+                  <span className="block text-xs text-red-800">verdächtiger Inhalt</span>
+                )}
                 <span className="block text-xs text-slate-600">
                   Teilpunkte: {subscores(result)}
                 </span>
@@ -72,7 +76,7 @@ function Ranking({ results }: { results: QuoteResult[] }) {
   );
 }
 
-function NotRanked({ results }: { results: QuoteResult[] }) {
+function NotRanked({ tender, results }: { tender: number; results: QuoteResult[] }) {
   if (!results.length) return <Empty>Alle Angebote sind bewertet.</Empty>;
   return (
     <ul className="space-y-2">
@@ -86,6 +90,13 @@ function NotRanked({ results }: { results: QuoteResult[] }) {
             <strong>{result.supplier}:</strong> {review ? "Prüfung nötig" : "K.-o."} –{" "}
             {result.reasons.join("; ")}.
             {result.totals && ` Gesamtkosten ${amount(result.totals.total_eur)} €.`}
+            {result.suspicious && " Das Dokument enthält verdächtigen Inhalt."}{" "}
+            <Link
+              className="font-semibold underline"
+              to={`/pruefen?ausschreibung=${tender}&angebot=${result.quote_id}`}
+            >
+              Werte ansehen
+            </Link>
           </li>
         );
       })}
@@ -229,7 +240,10 @@ function ComparisonView({ id }: { id: number }) {
         </Card>
         <Card>
           <h2 className="mb-3 font-semibold">Nicht in der Rangfolge</h2>
-          <NotRanked results={data.results.filter((result) => result.status !== "ranked")} />
+          <NotRanked
+            tender={id}
+            results={data.results.filter((result) => result.status !== "ranked")}
+          />
         </Card>
         <Card>
           <h2 className="mb-3 font-semibold">Warnungen und Hinweise</h2>

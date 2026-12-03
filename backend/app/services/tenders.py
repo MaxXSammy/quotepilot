@@ -98,6 +98,7 @@ def update_settings(
     db: Session,
     tender_id: int,
     *,
+    user_id: int,
     version: int,
     skonto_enabled: bool,
     weights: scoring.Weights,
@@ -114,6 +115,7 @@ def update_settings(
     tender.ko_max_lead_days = knockout.max_lead_days
     tender.ko_min_quality = knockout.min_quality
     tender.ko_require_iso9001 = knockout.require_iso9001
+    tenders.add_contributor(db, tender.id, user_id)
     try:
         db.commit()
     except StaleDataError as error:

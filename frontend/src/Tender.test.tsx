@@ -25,11 +25,14 @@ const tender: Tender = {
   positions: [{ number: 1, article: "Dichtung", quantity: 2000, unit: "Stk" }],
   fx_rates: [],
   quotes: [],
+  sample_quotes_waiting: 0,
+  uploads_allowed: true,
 };
 
 const ranked: QuoteResult = {
   quote_id: 1,
   supplier: "Erste AG",
+  suspicious: false,
   status: "ranked",
   rank: 1,
   score: "97.25",

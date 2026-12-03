@@ -4,7 +4,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.domain.scoring import Status
-from app.repositories.models import Tender
+from app.repositories.models import Quote, Tender
 from app.services import texts
 from app.services.tenders import Comparison, QuoteResult
 
@@ -81,6 +81,25 @@ class SupplierQuoteOut(BaseModel):
     id: int
     supplier: str
     received_on: date | None
+    quality_rating: int | None
+    # Values of the quote that still wait for a person.
+    open_values: int
+    suspicious: bool
+
+    @classmethod
+    def from_model(cls, quote: Quote) -> "SupplierQuoteOut":
+        return cls(
+            id=quote.id,
+            supplier=quote.supplier.name,
+            received_on=quote.received_on,
+            quality_rating=quote.quality_rating,
+            open_values=sum(row.status == "needs_review" for row in quote.values),
+            suspicious=is_suspicious(quote),
+        )
+
+
+def is_suspicious(quote: Quote) -> bool:
+    return any(document.flags for document in quote.documents)
 
 
 class TenderOut(BaseModel):
@@ -94,9 +113,11 @@ class TenderOut(BaseModel):
     positions: list[PositionOut]
     fx_rates: list[FxRateOut]
     quotes: list[SupplierQuoteOut]
+    sample_quotes_waiting: int
+    uploads_allowed: bool
 
     @classmethod
-    def build(cls, tender: Tender) -> "TenderOut":
+    def build(cls, tender: Tender, waiting: int, *, uploads: bool) -> "TenderOut":
         return cls(
             id=tender.id,
             title=tender.title,
@@ -122,10 +143,9 @@ class TenderOut(BaseModel):
                 FxRateOut(currency=r.currency, rate=r.rate, rate_date=r.rate_date)
                 for r in tender.fx_rates
             ],
-            quotes=[
-                SupplierQuoteOut(id=q.id, supplier=q.supplier.name, received_on=q.received_on)
-                for q in tender.quotes
-            ],
+            quotes=[SupplierQuoteOut.from_model(q) for q in tender.quotes],
+            sample_quotes_waiting=waiting,
+            uploads_allowed=uploads,
         )
 
 
@@ -170,6 +190,7 @@ class SubscoresOut(BaseModel):
 class ResultOut(BaseModel):
     quote_id: int
     supplier: str
+    suspicious: bool
     status: Status
     rank: int | None
     score: Decimal | None
@@ -194,6 +215,7 @@ class ResultOut(BaseModel):
         return cls(
             quote_id=result.quote.id,
             supplier=result.quote.supplier.name,
+            suspicious=is_suspicious(result.quote),
             status=outcome.status,
             rank=outcome.rank,
             score=outcome.score,
@@ -257,12 +279,17 @@ class ComparisonOut(BaseModel):
 
     @classmethod
     def build(cls, comparison: Comparison) -> "ComparisonOut":
-        tender = TenderOut.build(comparison.tender)
+        tender = comparison.tender
         return cls(
             tender_id=tender.id,
             title=tender.title,
-            sample=tender.sample,
+            sample=tender.sample_key is not None,
             skonto_enabled=tender.skonto_enabled,
-            weights=tender.weights,
+            weights=Weights(
+                price=tender.weight_price,
+                lead_time=tender.weight_lead_time,
+                payment=tender.weight_payment,
+                quality=tender.weight_quality,
+            ),
             results=[ResultOut.build(comparison, result) for result in comparison.results],
         )

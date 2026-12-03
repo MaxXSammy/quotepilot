@@ -1,0 +1,249 @@
+{
+  "key": "tender-2",
+  "note": "Alle Firmen, Preise und Konditionen sind frei erfunden.",
+  "title": "Verpackungsmaterial Jahresbedarf 2027",
+  "preload": false,
+  "skonto_enabled": true,
+  "weights": {
+    "price": 60,
+    "lead_time": 20,
+    "payment": 10,
+    "quality": 10
+  },
+  "knockout": {
+    "max_lead_days": 30,
+    "min_quality": null,
+    "require_iso9001": false
+  },
+  "fx_rates": [
+    {
+      "currency": "USD",
+      "rate": "1.0800",
+      "date": "2026-12-01"
+    }
+  ],
+  "positions": [
+    {
+      "number": 1,
+      "article": "Faltkarton FK-40",
+      "quantity": 5000,
+      "unit": "Stk"
+    },
+    {
+      "number": 2,
+      "article": "Klebeband KB-50",
+      "quantity": 1200,
+      "unit": "Stk"
+    },
+    {
+      "number": 3,
+      "article": "Luftpolsterfolie LP-100",
+      "quantity": 300,
+      "unit": "Stk"
+    },
+    {
+      "number": 4,
+      "article": "Versandetikett VE-10",
+      "quantity": 40000,
+      "unit": "Stk"
+    }
+  ],
+  "quotes": [
+    {
+      "supplier": "Cartonix GmbH",
+      "received_on": "2026-11-30",
+      "quality_rating": 4,
+      "document": {
+        "file": "cartonix.xlsx",
+        "layout": "xlsx"
+      },
+      "terms": {
+        "currency": "EUR",
+        "freight_term": "amount",
+        "freight_amount": "220.00",
+        "skonto_percent": "2",
+        "skonto_days": "14",
+        "payment_days": "30",
+        "lead_time_days": "14",
+        "iso9001": "true"
+      },
+      "offers": {
+        "1": {
+          "price_unit": "1",
+          "tiers": [
+            [
+              "1",
+              "0.62"
+            ],
+            [
+              "5000",
+              "0.55"
+            ]
+          ]
+        },
+        "2": {
+          "price_unit": "1",
+          "price": "1.10"
+        },
+        "3": {
+          "price_unit": "1",
+          "price": "8.40"
+        },
+        "4": {
+          "price_unit": "1000",
+          "price": "12.50"
+        }
+      }
+    },
+    {
+      "supplier": "Papyra Pack AG",
+      "received_on": "2026-11-30",
+      "quality_rating": 4,
+      "document": {
+        "file": "papyra.pdf",
+        "layout": "pdf_de"
+      },
+      "terms": {
+        "currency": "EUR",
+        "freight_term": "amount",
+        "freight_amount": "150.00",
+        "skonto_percent": "0",
+        "payment_days": "14",
+        "lead_time_days": "10",
+        "iso9001": "true"
+      },
+      "offers": {
+        "1": {
+          "price_unit": "1",
+          "price": "0.58"
+        },
+        "2": {
+          "price_unit": "1",
+          "price": "1.05"
+        },
+        "3": {
+          "price_unit": "1",
+          "price": "7.90",
+          "moq": "500"
+        },
+        "4": {
+          "price_unit": "1000",
+          "price": "13.00"
+        }
+      }
+    },
+    {
+      "supplier": "Boxwell Inc.",
+      "received_on": "2026-12-01",
+      "quality_rating": 3,
+      "document": {
+        "file": "boxwell.pdf",
+        "layout": "pdf_en"
+      },
+      "terms": {
+        "currency": "USD",
+        "freight_term": "amount",
+        "freight_amount": "260.00",
+        "skonto_percent": "0",
+        "payment_days": "60",
+        "lead_time_days": "28",
+        "iso9001": "false"
+      },
+      "offers": {
+        "1": {
+          "price_unit": "1",
+          "price": "0.57"
+        },
+        "2": {
+          "price_unit": "1",
+          "price": "0.98"
+        },
+        "3": {
+          "price_unit": "1",
+          "price": "8.10"
+        },
+        "4": {
+          "price_unit": "1000",
+          "price": "11.80"
+        }
+      }
+    },
+    {
+      "supplier": "Seiler Verpackung KG",
+      "received_on": "2026-12-01",
+      "quality_rating": 5,
+      "document": {
+        "file": "seiler.csv",
+        "layout": "csv",
+        "lead_conflict": [
+          "12",
+          "20"
+        ]
+      },
+      "terms": {
+        "currency": "EUR",
+        "freight_term": "amount",
+        "freight_amount": "180.00",
+        "skonto_percent": "3",
+        "skonto_days": "10",
+        "payment_days": "30",
+        "iso9001": "true"
+      },
+      "offers": {
+        "1": {
+          "price_unit": "1",
+          "price": "0.60"
+        },
+        "2": {
+          "price_unit": "1",
+          "price": "1.08"
+        },
+        "3": {
+          "price_unit": "1",
+          "price": "8.20"
+        },
+        "4": {
+          "price_unit": "1000",
+          "price": "12.00"
+        }
+      },
+      "must_review": [
+        "lead_time_days"
+      ]
+    },
+    {
+      "supplier": "Wellpapp Nord eG",
+      "received_on": "2026-12-02",
+      "quality_rating": 3,
+      "document": {
+        "file": "wellpapp.csv",
+        "layout": "csv"
+      },
+      "terms": {
+        "currency": "EUR",
+        "freight_term": "free_house",
+        "skonto_percent": "0",
+        "payment_days": "21",
+        "lead_time_days": "25",
+        "iso9001": "true"
+      },
+      "offers": {
+        "1": {
+          "price_unit": "1",
+          "price": "0.54"
+        },
+        "3": {
+          "price_unit": "1",
+          "price": "7.80"
+        },
+        "4": {
+          "price_unit": "1000",
+          "price": "12.90"
+        }
+      },
+      "must_review": [
+        "price:2"
+      ]
+    }
+  ]
+}

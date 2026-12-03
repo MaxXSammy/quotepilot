@@ -90,7 +90,11 @@ class _Reader:
             return None
         row = matches[0]
         if row.status == UNVERIFIED:
-            self.issues.append(Issue(IssueCode.UNVERIFIED_VALUE, number, key))
+            if row.review_reason == "conflict":
+                self.issues.append(Issue(IssueCode.CONFLICTING_VALUES, number, key))
+            # A value the document does not state is simply missing.
+            elif not (row.value is None and row.review_reason == "missing"):
+                self.issues.append(Issue(IssueCode.UNVERIFIED_VALUE, number, key))
         if row.value is None:
             return None
         try:
